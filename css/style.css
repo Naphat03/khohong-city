@@ -1684,3 +1684,19 @@ button, a {
   font-size: 14px;
   line-height: 1.8;
 }
+/* จัดหัวข้อหน้าลงทะเบียนให้อยู่กึ่งกลาง */
+#registerForm > .eyebrow,
+#registerForm > h2,
+#registerForm > .modal-intro {
+  text-align: center;
+}
+
+#registerForm > h2 {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#registerForm > .modal-intro {
+  margin-left: auto;
+  margin-right: auto;
+}
