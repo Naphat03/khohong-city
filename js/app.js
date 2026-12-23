@@ -687,7 +687,35 @@ function clearImagePreview() {
 
   const googleLoginStatus =
     document.getElementById("googleLoginStatus");
+// Google Login Consent
+const googleDataConsent =
+  document.getElementById("googleDataConsent");
 
+const googleLoginButtonWrap =
+  document.getElementById("googleLoginButtonWrap");
+
+const googleConsentHint =
+  document.getElementById("googleConsentHint");
+
+// ควบคุมการเปิด-ปิดปุ่ม Google Login
+function updateGoogleLoginButton() {
+  const accepted = googleDataConsent.checked;
+
+  googleLoginButtonWrap.style.pointerEvents =
+    accepted ? "auto" : "none";
+
+  googleLoginButtonWrap.style.opacity =
+    accepted ? "1" : "0.45";
+
+  googleConsentHint.textContent = accepted
+    ? "สามารถเข้าสู่ระบบด้วย Google ได้"
+    : "กรุณาติ๊กช่องรับทราบก่อนเข้าสู่ระบบด้วย Google";
+}
+
+// เมื่อผู้ใช้ติ๊กหรือเอาเครื่องหมายออก
+googleDataConsent.addEventListener("change", () => {
+  updateGoogleLoginButton();
+});
   const registerForm =
     document.getElementById("registerForm");
 
@@ -720,12 +748,16 @@ function clearImagePreview() {
     width: 320
   }
 );
+    updateGoogleLoginButton();
   }
 
 
   // รับผลการเข้าสู่ระบบ
   function handleGoogleLogin(response) {
-
+ if (!googleDataConsent.checked) {
+    alert("กรุณารับทราบรายละเอียดการใช้ข้อมูลบัญชี Google ก่อนเข้าสู่ระบบ");
+    return;
+  }
     if (!response || !response.credential) {
       googleLoginStatus.textContent =
         "เข้าสู่ระบบไม่สำเร็จ กรุณาลองอีกครั้ง";
