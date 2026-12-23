@@ -1567,3 +1567,112 @@ button, a {
     font-size: 20px;
   }
 }
+/* =====================================
+   KHOHONG SMART CITY - LOGIN DESIGN
+===================================== */
+
+.google-login-section {
+  padding: 22px 12px 12px;
+  text-align: center;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e8edf1;
+  margin-bottom: 30px;
+}
+
+.login-brand img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.login-brand div {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 4px;
+}
+
+.login-brand strong {
+  color: #153e5c;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.login-brand small {
+  color: #84929c;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.login-heading {
+  max-width: 390px;
+  margin: 0 auto 30px;
+}
+
+.login-label {
+  display: inline-block;
+  color: #8296a5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.login-heading h2 {
+  color: #153e5c;
+  font-size: 23px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+.login-heading p {
+  color: #788894;
+  font-size: 13px;
+  line-height: 1.9;
+  margin: 0;
+}
+
+.login-button-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 15px;
+}
+
+#googleLoginStatus {
+  color: #748491;
+  font-size: 12px;
+  text-align: center;
+  margin: 14px 0;
+}
+
+.login-footer {
+  border-top: 1px solid #e8edf1;
+  color: #94a0a9;
+  font-size: 10px;
+  line-height: 1.8;
+  margin-top: 30px;
+  padding-top: 18px;
+  text-align: center;
+}
+
+#registerForm[hidden],
+#googleLoginSection[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 480px) {
+  .google-login-section {
+    padding: 15px 4px;
+  }
+
+  .login-heading h2 {
+    font-size: 20px;
+  }
+}
