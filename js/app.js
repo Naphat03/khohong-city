@@ -780,21 +780,29 @@ function clearImagePreview() {
   window.addEventListener("load", initializeGoogleLogin);
 
 
-  // เปิดหน้าลงทะเบียน
+    // เปิดหน้าลงทะเบียนจากปุ่มด้านบน
   document.getElementById("openRegisterTop")
     .addEventListener("click", () => {
 
       googleLoginSection.hidden = false;
-      registerForm.hidden = !googleIdToken;
+      googleLoginSection.style.display = "";
+
+      registerForm.hidden = true;
+      registerForm.style.display = "none";
 
       openModal("registerModal");
     });
 
+
+  // เปิดหน้าลงทะเบียนจากปุ่มด้านล่าง
   document.getElementById("openRegisterBottom")
     .addEventListener("click", () => {
 
       googleLoginSection.hidden = false;
-      registerForm.hidden = !googleIdToken;
+      googleLoginSection.style.display = "";
+
+      registerForm.hidden = true;
+      registerForm.style.display = "none";
 
       openModal("registerModal");
     });
