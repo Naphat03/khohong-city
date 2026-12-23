@@ -711,15 +711,16 @@ function clearImagePreview() {
     });
 
     google.accounts.id.renderButton(
-      document.getElementById("googleLoginButton"),
-      {
-        theme: "outline",
-        size: "large",
-        shape: "rectangular",
-        text: "signin_with",
-        width: 280
-      }
-    );
+  googleLoginButton,
+  {
+    theme: "outline",
+    size: "large",
+    text: "signin_with",
+    shape: "rectangular",
+    width: 320,
+    logo_alignment: "left"
+  }
+);
   }
 
 
