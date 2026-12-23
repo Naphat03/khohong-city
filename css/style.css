@@ -1700,3 +1700,54 @@ button, a {
   margin-left: auto;
   margin-right: auto;
 }
+/* Google Login - Privacy Acknowledgement */
+.google-data-consent {
+  margin: 24px 0 18px;
+  padding: 18px;
+  background: #f5f8fb;
+  border: 1px solid #dce5ed;
+  border-radius: 12px;
+}
+
+.google-data-title {
+  margin: 0 0 8px;
+  color: #153e5c;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.google-data-description {
+  margin: 0 0 14px;
+  color: #536575;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.google-consent-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.google-consent-checkbox input {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  accent-color: #153e5c;
+}
+
+#googleLoginButtonWrap {
+  transition: opacity 0.2s ease;
+}
+
+.google-consent-hint {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 12px;
+  color: #8a6b3f;
+}
