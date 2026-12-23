@@ -1662,17 +1662,3 @@ button, a {
   text-align: center;
 }
 
-#registerForm[hidden],
-#googleLoginSection[hidden] {
-  display: none !important;
-}
-
-@media (max-width: 480px) {
-  .google-login-section {
-    padding: 15px 4px;
-  }
-
-  .login-heading h2 {
-    font-size: 20px;
-  }
-}
