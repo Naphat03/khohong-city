@@ -705,10 +705,15 @@ function updateGoogleLoginButton() {
     accepted ? "auto" : "none";
 
   googleLoginButtonWrap.style.opacity =
-    accepted ? "1" : "0.45";
+    accepted ? "1" : "0.4";
+
+  googleLoginButtonWrap.setAttribute(
+    "aria-disabled",
+    String(!accepted)
+  );
 
   googleConsentHint.textContent = accepted
-    ? "สามารถเข้าสู่ระบบด้วย Google ได้"
+    ? "✓ รับทราบข้อมูลแล้ว สามารถเข้าสู่ระบบได้"
     : "กรุณาติ๊กช่องรับทราบก่อนเข้าสู่ระบบด้วย Google";
 }
 
@@ -754,8 +759,9 @@ googleDataConsent.addEventListener("change", () => {
 
   // รับผลการเข้าสู่ระบบ
   function handleGoogleLogin(response) {
- if (!googleDataConsent.checked) {
-    alert("กรุณารับทราบรายละเอียดการใช้ข้อมูลบัญชี Google ก่อนเข้าสู่ระบบ");
+
+  if (!googleDataConsent.checked) {
+    alert("กรุณาติ๊กช่องรับทราบข้อมูลก่อนเข้าสู่ระบบด้วย Google");
     return;
   }
     if (!response || !response.credential) {
