@@ -253,6 +253,18 @@
   // REGISTER MODAL
   // ========================================
 
+  document.getElementById("openRegisterTop")
+    .addEventListener("click", () => {
+      openModal("registerModal");
+    });
+
+
+  document.getElementById("openRegisterBottom")
+    .addEventListener("click", () => {
+      openModal("registerModal");
+    });
+
+
   // ปุ่มปิด Modal
   document.querySelectorAll("[data-close]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -289,10 +301,6 @@
 
   const acceptPrivacyBtn =
     document.getElementById("acceptPrivacy");
-
-  const publicationConsent =
-    document.getElementById("publicationConsent");
-
 
   function updateConsentStatus() {
     const termsStatus =
@@ -552,17 +560,6 @@ function clearImagePreview() {
       }
 
 
-      // ตรวจสอบความยินยอมในการเผยแพร่
-      if (!publicationConsent.checked) {
-        alert(
-          "กรุณาให้ความยินยอมเกี่ยวกับการเผยแพร่ข้อมูลร้านค้าก่อนลงทะเบียน"
-        );
-
-        publicationConsent.focus();
-        return;
-      }
-
-
       // ตรวจสอบว่ามีรูปภาพหรือไม่
       const imageFile = imageInput.files[0];
 
@@ -674,7 +671,7 @@ function clearImagePreview() {
   });
 
   // ========================================
-  // GOOGLE LOGIN
+  // GOOGLE LOGIN + REQUIRED ACKNOWLEDGEMENT
   // ========================================
 
   const GOOGLE_CLIENT_ID =
@@ -687,97 +684,83 @@ function clearImagePreview() {
 
   const googleLoginStatus =
     document.getElementById("googleLoginStatus");
-// Google Login Consent
-const googleDataConsent =
-  document.getElementById("googleDataConsent");
 
-const googleLoginButtonWrap =
-  document.getElementById("googleLoginButtonWrap");
-
-const googleConsentHint =
-  document.getElementById("googleConsentHint");
-
-// ควบคุมการเปิด-ปิดปุ่ม Google Login
-function updateGoogleLoginButton() {
-  const accepted = googleDataConsent.checked;
-
-  googleLoginButtonWrap.style.pointerEvents =
-    accepted ? "auto" : "none";
-
-  googleLoginButtonWrap.style.opacity =
-    accepted ? "1" : "0.4";
-
-  googleLoginButtonWrap.setAttribute(
-    "aria-disabled",
-    String(!accepted)
-  );
-
-  googleConsentHint.textContent = accepted
-    ? "✓ รับทราบข้อมูลแล้ว สามารถเข้าสู่ระบบได้"
-    : "กรุณาติ๊กช่องรับทราบก่อนเข้าสู่ระบบด้วย Google";
-}
-
-// เมื่อผู้ใช้ติ๊กหรือเอาเครื่องหมายออก
-googleDataConsent.addEventListener("change", () => {
-  updateGoogleLoginButton();
-});
   const registerForm =
     document.getElementById("registerForm");
 
+  const googleDataConsent =
+    document.getElementById("googleDataConsent");
+
+  const googleLoginButtonWrap =
+    document.getElementById("googleLoginButtonWrap");
+
+  const googleConsentHint =
+    document.getElementById("googleConsentHint");
+
+  // ปิดการกดปุ่ม Google ไว้จนกว่าจะติ๊กช่องรับทราบ
+  function updateGoogleLoginButton() {
+    const accepted = googleDataConsent.checked;
+
+    googleLoginButtonWrap.style.pointerEvents = accepted ? "auto" : "none";
+    googleLoginButtonWrap.style.opacity = accepted ? "1" : "0.45";
+    googleLoginButtonWrap.setAttribute("aria-disabled", String(!accepted));
+
+    googleConsentHint.textContent = accepted
+      ? "✓ รับทราบข้อมูลแล้ว สามารถเข้าสู่ระบบด้วย Google ได้"
+      : "กรุณาติ๊กช่องรับทราบก่อนเข้าสู่ระบบด้วย Google";
+
+    googleConsentHint.classList.toggle("is-accepted", accepted);
+  }
+
+  googleDataConsent.addEventListener("change", updateGoogleLoginButton);
 
   // เริ่มต้น Google Login
   function initializeGoogleLogin() {
-
     if (!window.google || !google.accounts) {
       googleLoginStatus.textContent =
         "ไม่สามารถโหลด Google Login ได้ กรุณารีเฟรชหน้าเว็บ";
-
       return;
     }
 
     google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
-
       callback: handleGoogleLogin,
-
       auto_select: false
     });
 
     google.accounts.id.renderButton(
-  googleLoginButton,
-  {
-    theme: "outline",
-    size: "large",
-    text: "signin_with",
-    shape: "rectangular",
-    width: 320
-  }
-);
+      document.getElementById("googleLoginButton"),
+      {
+        theme: "outline",
+        size: "large",
+        shape: "rectangular",
+        text: "signin_with",
+        width: 280
+      }
+    );
+
     updateGoogleLoginButton();
   }
 
-
-  // รับผลการเข้าสู่ระบบ
+  // รับผลการเข้าสู่ระบบ โดยตรวจ Checkbox ซ้ำใน callback
   function handleGoogleLogin(response) {
-
-  if (!googleDataConsent.checked) {
-    alert("กรุณาติ๊กช่องรับทราบข้อมูลก่อนเข้าสู่ระบบด้วย Google");
-    return;
-  }
-    if (!response || !response.credential) {
+    if (!googleDataConsent.checked) {
+      googleIdToken = null;
       googleLoginStatus.textContent =
-        "เข้าสู่ระบบไม่สำเร็จ กรุณาลองอีกครั้ง";
-
+        "กรุณาติ๊กช่องรับทราบข้อมูลก่อนเข้าสู่ระบบด้วย Google";
+      updateGoogleLoginButton();
       return;
     }
 
-    // เก็บ ID Token ไว้ในหน่วยความจำ
+    if (!response || !response.credential) {
+      googleLoginStatus.textContent =
+        "เข้าสู่ระบบไม่สำเร็จ กรุณาลองอีกครั้ง";
+      return;
+    }
+
     googleIdToken = response.credential;
 
-    // อ่านข้อมูลเพื่อแสดงชื่อผู้ใช้เท่านั้น
-    // การตรวจสอบความถูกต้องจะทำที่ Server
     try {
-
       const payload = JSON.parse(
         atob(
           googleIdToken.split(".")[1]
@@ -790,51 +773,44 @@ googleDataConsent.addEventListener("change", () => {
         "เข้าสู่ระบบแล้ว: " + (payload.name || payload.email);
 
       googleLoginSection.hidden = true;
-googleLoginSection.style.display = "none";
-
-registerForm.hidden = false;
-registerForm.style.display = "";
+      googleLoginSection.style.display = "none";
+      registerForm.hidden = false;
+      registerForm.style.display = "";
 
     } catch (error) {
-
       googleIdToken = null;
-
       googleLoginStatus.textContent =
         "ไม่สามารถอ่านข้อมูลบัญชี Google ได้";
     }
   }
 
-
   // เริ่ม Google Login หลังโหลดหน้าเว็บ
-  window.addEventListener("load", initializeGoogleLogin);
+  if (document.readyState === "complete") {
+    initializeGoogleLogin();
+  } else {
+    window.addEventListener("load", initializeGoogleLogin, { once: true });
+  }
 
+  // เปิดหน้าลงทะเบียนจากปุ่มด้านบนและด้านล่าง
+  function showGoogleLogin() {
+    googleDataConsent.checked = false;
+    googleIdToken = null;
+    updateGoogleLoginButton();
 
-    // เปิดหน้าลงทะเบียนจากปุ่มด้านบน
+    googleLoginSection.hidden = false;
+    googleLoginSection.style.display = "";
+    registerForm.hidden = true;
+    registerForm.style.display = "none";
+
+    openModal("registerModal");
+  }
+
   document.getElementById("openRegisterTop")
-    .addEventListener("click", () => {
+    .addEventListener("click", showGoogleLogin);
 
-      googleLoginSection.hidden = false;
-      googleLoginSection.style.display = "";
-
-      registerForm.hidden = true;
-      registerForm.style.display = "none";
-
-      openModal("registerModal");
-    });
-
-
-  // เปิดหน้าลงทะเบียนจากปุ่มด้านล่าง
   document.getElementById("openRegisterBottom")
-    .addEventListener("click", () => {
+    .addEventListener("click", showGoogleLogin);
 
-      googleLoginSection.hidden = false;
-      googleLoginSection.style.display = "";
-
-      registerForm.hidden = true;
-      registerForm.style.display = "none";
-
-      openModal("registerModal");
-    });
   // ========================================
   // INITIAL RENDER
   // ========================================
