@@ -685,7 +685,119 @@ function clearImagePreview() {
     });
   });
 
+  // ========================================
+  // GOOGLE LOGIN
+  // ========================================
 
+  const GOOGLE_CLIENT_ID =
+    "993412771844-dro4ftedh4mem8cn6ch5tk2a5f103tau.apps.googleusercontent.com";
+
+  let googleIdToken = null;
+
+  const googleLoginSection =
+    document.getElementById("googleLoginSection");
+
+  const googleLoginStatus =
+    document.getElementById("googleLoginStatus");
+
+  const registerForm =
+    document.getElementById("registerForm");
+
+
+  // เริ่มต้น Google Login
+  function initializeGoogleLogin() {
+
+    if (!window.google || !google.accounts) {
+      googleLoginStatus.textContent =
+        "ไม่สามารถโหลด Google Login ได้ กรุณารีเฟรชหน้าเว็บ";
+
+      return;
+    }
+
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+
+      callback: handleGoogleLogin,
+
+      auto_select: false
+    });
+
+    google.accounts.id.renderButton(
+      document.getElementById("googleLoginButton"),
+      {
+        theme: "outline",
+        size: "large",
+        shape: "rectangular",
+        text: "signin_with",
+        width: 280
+      }
+    );
+  }
+
+
+  // รับผลการเข้าสู่ระบบ
+  function handleGoogleLogin(response) {
+
+    if (!response || !response.credential) {
+      googleLoginStatus.textContent =
+        "เข้าสู่ระบบไม่สำเร็จ กรุณาลองอีกครั้ง";
+
+      return;
+    }
+
+    // เก็บ ID Token ไว้ในหน่วยความจำ
+    googleIdToken = response.credential;
+
+    // อ่านข้อมูลเพื่อแสดงชื่อผู้ใช้เท่านั้น
+    // การตรวจสอบความถูกต้องจะทำที่ Server
+    try {
+
+      const payload = JSON.parse(
+        atob(
+          googleIdToken.split(".")[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/")
+        )
+      );
+
+      googleLoginStatus.textContent =
+        "เข้าสู่ระบบแล้ว: " + (payload.name || payload.email);
+
+      googleLoginSection.hidden = true;
+      registerForm.hidden = false;
+
+    } catch (error) {
+
+      googleIdToken = null;
+
+      googleLoginStatus.textContent =
+        "ไม่สามารถอ่านข้อมูลบัญชี Google ได้";
+    }
+  }
+
+
+  // เริ่ม Google Login หลังโหลดหน้าเว็บ
+  window.addEventListener("load", initializeGoogleLogin);
+
+
+  // เปิดหน้าลงทะเบียน
+  document.getElementById("openRegisterTop")
+    .addEventListener("click", () => {
+
+      googleLoginSection.hidden = false;
+      registerForm.hidden = !googleIdToken;
+
+      openModal("registerModal");
+    });
+
+  document.getElementById("openRegisterBottom")
+    .addEventListener("click", () => {
+
+      googleLoginSection.hidden = false;
+      registerForm.hidden = !googleIdToken;
+
+      openModal("registerModal");
+    });
   // ========================================
   // INITIAL RENDER
   // ========================================
