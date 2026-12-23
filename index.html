@@ -214,76 +214,43 @@
 
    <div id="googleLoginSection" class="google-login-section">
 
-  <div class="login-heading">
-    <h2>เข้าสู่ระบบเพื่อลงทะเบียนร้านค้า</h2>
-    <p>กรุณาเข้าสู่ระบบด้วยบัญชี Google เพื่อดำเนินการต่อ</p>
-  </div>
+      <div class="login-heading">
+        <h2>เข้าสู่ระบบเพื่อลงทะเบียนร้านค้า</h2>
+        <p>กรุณารับทราบรายละเอียดการใช้ข้อมูลก่อนเข้าสู่ระบบ</p>
+      </div>
 
-  <!-- ปุ่ม Google -->
-  <div class="login-button-wrap" id="googleLoginButtonWrap">
-    <div id="googleLoginButton"></div>
-  </div>
+      <!-- ปุ่มเข้าสู่ระบบ Google -->
+      <div class="login-button-wrap" id="googleLoginButtonWrap" aria-disabled="true">
+        <div id="googleLoginButton"></div>
+      </div>
 
-  <!-- กล่องรับทราบข้อมูล -->
-  <div class="google-data-consent">
-    <h3>การเก็บรวบรวมและใช้ข้อมูลบัญชี Google</h3>
-    <p>
-      ระบบจะใช้ชื่อ อีเมล และรูปโปรไฟล์จากบัญชี Google
-      ของท่าน เพื่อยืนยันตัวตน สร้างบัญชีสมาชิก
-      และดำเนินการเกี่ยวกับการลงทะเบียนร้านค้า
-    </p>
+      <!-- รายละเอียดการใช้ข้อมูลบัญชี Google -->
+      <div class="google-data-consent">
+        <h3 class="google-data-title">การเก็บรวบรวมและใช้ข้อมูลบัญชี Google</h3>
+        <p class="google-data-description">
+          ระบบจะใช้ชื่อ อีเมล และรูปโปรไฟล์จากบัญชี Google ของท่าน
+          เพื่อยืนยันตัวตน สร้างบัญชีสมาชิก และดำเนินการเกี่ยวกับการลงทะเบียนร้านค้า
+        </p>
 
-    <label class="google-consent-checkbox">
-      <input type="checkbox" id="googleDataConsent">
-      <span>
-        ข้าพเจ้ารับทราบรายละเอียดการเก็บรวบรวมและใช้ข้อมูลส่วนบุคคล
-        จากบัญชี Google ตามประกาศความเป็นส่วนตัวของระบบ
-      </span>
-    </label>
-  </div>
+        <label class="google-consent-checkbox" for="googleDataConsent">
+          <input type="checkbox" id="googleDataConsent" required>
+          <span>
+            ข้าพเจ้ารับทราบรายละเอียดการเก็บรวบรวมและใช้ข้อมูลส่วนบุคคล
+            จากบัญชี Google ตามประกาศความเป็นส่วนตัวของระบบ
+          </span>
+        </label>
+      </div>
 
-  <p class="google-consent-hint" id="googleConsentHint">
-    กรุณาติ๊กช่องรับทราบก่อนเข้าสู่ระบบด้วย Google
-  </p>
-
-  <p id="googleLoginStatus" role="status">
-    กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ
-  </p>
-
-  <div class="login-footer">
-    KHOHONG SMART CITY · เทศบาลเมืองคอหงส์
-  </div>
-
-</div>
-
-  <p class="google-consent-hint" id="googleConsentHint">
-    กรุณาติ๊กช่องรับทราบก่อนเข้าสู่ระบบด้วย Google
-  </p>
-
-  <p id="googleLoginStatus" role="status">
-    กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ
-  </p>
-
-  <div class="login-footer">
-    ระบบใช้บัญชี Google เพื่อยืนยันตัวตนผู้ลงทะเบียน
-  </div>
-
-</div>
-
-<div class="login-button-wrap" id="googleLoginButtonWrap">
-  <div id="googleLoginButton"></div>
-</div>
-
-<p class="google-consent-hint" id="googleConsentHint">
-  กรุณาติ๊กช่องรับทราบก่อนเข้าสู่ระบบด้วย Google
-</p>
+      <p class="google-consent-hint" id="googleConsentHint" aria-live="polite">
+        กรุณาติ๊กช่องรับทราบก่อนเข้าสู่ระบบด้วย Google
+      </p>
 
       <p id="googleLoginStatus" role="status">
         กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ
       </p>
 
       <div class="login-footer">
-        ระบบใช้บัญชี Google เพื่อยืนยันตัวตนผู้ลงทะเบียน
+        KHOHONG SMART CITY · เทศบาลเมืองคอหงส์
       </div>
 
     </div>
