@@ -764,7 +764,10 @@ function clearImagePreview() {
         "เข้าสู่ระบบแล้ว: " + (payload.name || payload.email);
 
       googleLoginSection.hidden = true;
-      registerForm.hidden = false;
+googleLoginSection.style.display = "none";
+
+registerForm.hidden = false;
+registerForm.style.display = "";
 
     } catch (error) {
 
