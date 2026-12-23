@@ -1494,3 +1494,11 @@ button, a {
 #googleLoginSection[hidden] {
   display: none !important;
 }
+/* GOOGLE LOGIN - CONTROL VISIBILITY */
+#registerForm[hidden] {
+  display: none !important;
+}
+
+#googleLoginSection[hidden] {
+  display: none !important;
+}
