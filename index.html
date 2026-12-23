@@ -215,35 +215,55 @@
     <!-- GOOGLE LOGIN PAGE -->
     <div id="googleLoginSection" class="google-login-section">
 
+  <div class="login-heading">
+    <h2>เข้าสู่ระบบเพื่อลงทะเบียนร้านค้า</h2>
+  </div>
 
-      <div class="login-heading">
-  <h2>เข้าสู่ระบบเพื่อลงทะเบียนร้านค้า</h2>
-</div>
+  <!-- ปุ่มเข้าสู่ระบบ Google -->
+  <div class="login-button-wrap" id="googleLoginButtonWrap">
+    <div id="googleLoginButton"></div>
+  </div>
 
-<!-- การรับทราบการใช้ข้อมูลบัญชี Google -->
-<div class="google-data-consent">
-  <p class="google-data-title">
-    การสมัครสมาชิกด้วยบัญชี Google
+  <!-- การรับทราบข้อมูลส่วนบุคคล -->
+  <div class="google-data-consent">
+
+    <p class="google-data-title">
+      การสมัครสมาชิกด้วยบัญชี Google
+    </p>
+
+    <p class="google-data-description">
+      ระบบจะใช้ข้อมูลจากบัญชี Google ของท่าน ได้แก่ ชื่อ อีเมล
+      และรูปโปรไฟล์ เพื่อยืนยันตัวตน สร้างบัญชีสมาชิก
+      และดำเนินการเกี่ยวกับการลงทะเบียนร้านค้า
+    </p>
+
+    <label class="google-consent-checkbox">
+      <input
+        type="checkbox"
+        id="googleDataConsent"
+        required
+      >
+      <span>
+        ข้าพเจ้ารับทราบรายละเอียดการเก็บรวบรวมและใช้ข้อมูลส่วนบุคคล
+        จากบัญชี Google ได้แก่ ชื่อ อีเมล และรูปโปรไฟล์
+        เพื่อสร้างและจัดการบัญชีสมาชิกตามประกาศความเป็นส่วนตัวของระบบ
+      </span>
+    </label>
+
+  </div>
+
+  <p class="google-consent-hint" id="googleConsentHint">
+    กรุณาติ๊กช่องรับทราบก่อนเข้าสู่ระบบด้วย Google
   </p>
 
-  <p class="google-data-description">
-    ระบบจะใช้ข้อมูลจากบัญชี Google ของท่าน ได้แก่ ชื่อ อีเมล
-    และรูปโปรไฟล์ เพื่อยืนยันตัวตน สร้างบัญชีสมาชิก
-    และดำเนินการเกี่ยวกับการลงทะเบียนร้านค้า
+  <p id="googleLoginStatus" role="status">
+    กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ
   </p>
 
-  <label class="google-consent-checkbox">
-    <input
-      type="checkbox"
-      id="googleDataConsent"
-      required
-    >
-    <span>
-      ข้าพเจ้ารับทราบรายละเอียดการเก็บรวบรวมและใช้ข้อมูลส่วนบุคคล
-      จากบัญชี Google ได้แก่ ชื่อ อีเมล และรูปโปรไฟล์
-      เพื่อสร้างและจัดการบัญชีสมาชิกตามประกาศความเป็นส่วนตัวของระบบ
-    </span>
-  </label>
+  <div class="login-footer">
+    ระบบใช้บัญชี Google เพื่อยืนยันตัวตนผู้ลงทะเบียน
+  </div>
+
 </div>
 
 <div class="login-button-wrap" id="googleLoginButtonWrap">
