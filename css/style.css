@@ -36,3 +36,16 @@ button, input, select, textarea {
 button, a {
   -webkit-tap-highlight-color: transparent;
 }
+
+#registerModal .login-button-wrap {
+  margin: 12px auto 24px;
+}
+
+#registerModal .google-data-consent {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+#registerModal .google-consent-hint {
+  margin-top: 10px;
+}
