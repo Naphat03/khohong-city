@@ -1,0 +1,696 @@
+
+(() => {
+  // ========================================
+  // SAMPLE BUSINESS DATA
+  // ========================================
+
+  const businesses = [
+    {id:1,name:"ครัวคอหงส์",category:"ร้านอาหาร",description:"อาหารจานเดียวและอาหารไทย รสชาติจัดจ้านแบบท้องถิ่น",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-000",kind:"food",symbol:"♨"},
+    {id:2,name:"บ้านกาแฟ",category:"คาเฟ่",description:"กาแฟ เครื่องดื่ม และเบเกอรี่ บรรยากาศสบาย ๆ",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-001",kind:"cafe",symbol:"☕"},
+    {id:3,name:"คอหงส์มาร์ท",category:"ร้านค้า",description:"ร้านค้าปลีกสินค้าอุปโภคบริโภคสำหรับชุมชน",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-002",kind:"shop",symbol:"▣"},
+    {id:4,name:"ช่างชุมชน",category:"บริการ",description:"บริการซ่อมแซมและดูแลอุปกรณ์ภายในบ้าน",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-003",kind:"service",symbol:"⚙"},
+    {id:5,name:"สุขใจคลินิก",category:"สุขภาพ",description:"ตัวอย่างข้อมูลสถานบริการด้านสุขภาพ",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-004",kind:"health",symbol:"＋"},
+    {id:6,name:"อบอุ่นเบเกอรี่",category:"คาเฟ่",description:"ขนมอบและเบเกอรี่ทำสดใหม่ในแต่ละวัน",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-005",kind:"bakery",symbol:"♧"}
+  ];
+
+  let activeCategory = "all";
+  let searchTerm = "";
+
+  const grid = document.getElementById("businessGrid");
+  const resultText = document.getElementById("resultText");
+  const emptyState = document.getElementById("emptyState");
+
+  // ========================================
+  // HELPER FUNCTIONS
+  // ========================================
+
+  const escapeHTML = (s) =>
+    String(s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c]));
+
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+  document.getElementById("businessCount").textContent =
+    businesses.length;
+
+
+  // ========================================
+  // BUSINESS CARDS
+  // ========================================
+
+  function card(b) {
+    return `
+      <article class="business-card">
+        <div class="business-image ${b.kind}">
+          <span class="image-symbol">${b.symbol}</span>
+          <span class="image-label">KHOHONG CITY · SAMPLE</span>
+        </div>
+
+        <div class="business-body">
+          <span class="business-category">
+            ${escapeHTML(b.category)}
+          </span>
+
+          <h3>${escapeHTML(b.name)}</h3>
+
+          <p>${escapeHTML(b.description)}</p>
+
+          <div class="business-meta">
+            <span>⌖ ${escapeHTML(b.address)}</span>
+            <button class="detail-link" data-detail="${b.id}">
+              ดูรายละเอียด →
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+
+  function render() {
+    let list = businesses.filter(b =>
+      (activeCategory === "all" ||
+        b.category === activeCategory) &&
+      [b.name, b.category, b.description, b.address]
+        .join(" ")
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase())
+    );
+
+    if (document.getElementById("sortSelect").value === "name") {
+      list.sort((a, b) =>
+        a.name.localeCompare(b.name, "th")
+      );
+    }
+
+    grid.innerHTML = list.map(card).join("");
+
+    resultText.textContent =
+      `พบ ${list.length} รายการ (ข้อมูลตัวอย่าง)`;
+
+    emptyState.hidden = list.length !== 0;
+    grid.hidden = list.length === 0;
+  }
+
+
+  function setCategory(category) {
+    activeCategory = category;
+
+    document.querySelectorAll(".category-card").forEach(btn => {
+      btn.classList.toggle(
+        "selected",
+        btn.dataset.category === category
+      );
+    });
+
+    render();
+  }
+
+
+  // ========================================
+  // CATEGORY EVENTS
+  // ========================================
+
+  document.querySelectorAll(".category-card").forEach(btn => {
+    btn.addEventListener("click", () => {
+      setCategory(btn.dataset.category);
+
+      document.getElementById("businesses")
+        .scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+
+  // ========================================
+  // SEARCH
+  // ========================================
+
+  document.getElementById("searchForm")
+    .addEventListener("submit", e => {
+      e.preventDefault();
+
+      searchTerm =
+        document.getElementById("searchInput").value.trim();
+
+      render();
+
+      document.getElementById("businesses")
+        .scrollIntoView({ behavior: "smooth" });
+    });
+
+
+  document.getElementById("sortSelect")
+    .addEventListener("change", render);
+
+
+  document.getElementById("clearFilters")
+    .addEventListener("click", () => {
+      searchTerm = "";
+      activeCategory = "all";
+
+      document.getElementById("searchInput").value = "";
+      document.getElementById("sortSelect").value = "default";
+
+      setCategory("all");
+    });
+
+
+  // ========================================
+  // MODAL FUNCTIONS
+  // ========================================
+
+  function openModal(id) {
+    document.getElementById(id).hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+
+  function closeModal(id) {
+    document.getElementById(id).hidden = true;
+
+    const anotherModalOpen = [
+      "detailModal",
+      "registerModal",
+      "confirmModal",
+      "termsModal",
+      "privacyModal"
+    ].some(modalId => {
+      const modal = document.getElementById(modalId);
+      return modal && !modal.hidden;
+    });
+
+    if (!anotherModalOpen) {
+      document.body.style.overflow = "";
+    }
+  }
+
+
+  // ========================================
+  // BUSINESS DETAIL
+  // ========================================
+
+  grid.addEventListener("click", e => {
+    const btn = e.target.closest("[data-detail]");
+
+    if (!btn) return;
+
+    const b = businesses.find(
+      x => x.id === Number(btn.dataset.detail)
+    );
+
+    if (!b) return;
+
+    document.getElementById("detailContent").innerHTML = `
+      <div class="detail-hero">
+        <div class="business-image ${b.kind}">
+          <span class="image-symbol">${b.symbol}</span>
+        </div>
+
+        <span class="business-category">
+          ${escapeHTML(b.category)}
+        </span>
+
+        <h2 id="detailTitle">${escapeHTML(b.name)}</h2>
+
+        <p class="modal-intro">
+          ${escapeHTML(b.description)}
+        </p>
+      </div>
+
+      <div class="detail-rows">
+        <div class="detail-row">
+          <span>หมวดหมู่</span>
+          <span>${escapeHTML(b.category)}</span>
+        </div>
+
+        <div class="detail-row">
+          <span>ที่ตั้ง</span>
+          <span>${escapeHTML(b.address)}</span>
+        </div>
+
+        <div class="detail-row">
+          <span>โทรศัพท์</span>
+          <span>${escapeHTML(b.phone)}</span>
+        </div>
+      </div>
+
+      <p class="form-note">
+        ข้อมูลร้านค้านี้เป็นข้อมูลตัวอย่างสำหรับทดสอบหน้ารายละเอียดเท่านั้น
+      </p>
+    `;
+
+    openModal("detailModal");
+  });
+
+
+  // ========================================
+  // REGISTER MODAL
+  // ========================================
+
+  document.getElementById("openRegisterTop")
+    .addEventListener("click", () => {
+      openModal("registerModal");
+    });
+
+
+  document.getElementById("openRegisterBottom")
+    .addEventListener("click", () => {
+      openModal("registerModal");
+    });
+
+
+  // ปุ่มปิด Modal
+  document.querySelectorAll("[data-close]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      closeModal(btn.dataset.close);
+    });
+  });
+
+
+  // คลิกพื้นหลังเพื่อปิด Modal
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("click", e => {
+      if (e.target === backdrop) {
+        closeModal(backdrop.id);
+      }
+    });
+  });
+
+
+  // ========================================
+  // TERMS & PRIVACY CONSENT
+  // ========================================
+
+  let termsAccepted = false;
+  let privacyRead = false;
+
+  const termsScroll =
+    document.getElementById("termsScroll");
+
+  const privacyScroll =
+    document.getElementById("privacyScroll");
+
+  const acceptTermsBtn =
+    document.getElementById("acceptTerms");
+
+  const acceptPrivacyBtn =
+    document.getElementById("acceptPrivacy");
+
+  const publicationConsent =
+    document.getElementById("publicationConsent");
+
+
+  function updateConsentStatus() {
+    const termsStatus =
+      document.getElementById("termsStatus");
+
+    const privacyStatus =
+      document.getElementById("privacyStatus");
+
+    termsStatus.textContent = termsAccepted
+      ? "✓ ยอมรับแล้ว"
+      : "ยังไม่ได้ยอมรับ";
+
+    termsStatus.classList.toggle(
+      "done",
+      termsAccepted
+    );
+
+    privacyStatus.textContent = privacyRead
+      ? "✓ อ่านแล้ว"
+      : "ยังไม่ได้อ่าน";
+
+    privacyStatus.classList.toggle(
+      "done",
+      privacyRead
+    );
+  }
+
+
+  // ตรวจสอบการเลื่อนอ่านจนถึงด้านล่าง
+  function checkScrollBottom(element, button, hint) {
+    const isBottom =
+      element.scrollTop + element.clientHeight >=
+      element.scrollHeight - 5;
+
+    if (isBottom) {
+      button.disabled = false;
+
+      hint.textContent =
+        "อ่านรายละเอียดครบแล้ว สามารถกดปุ่มด้านล่างได้";
+
+      hint.style.color = "#43815b";
+
+    } else {
+      button.disabled = true;
+
+      hint.textContent =
+        "กรุณาเลื่อนอ่านจนถึงด้านล่างสุดเพื่อเปิดใช้งานปุ่ม";
+
+      hint.style.color = "#a16c37";
+    }
+  }
+
+
+  // เปิดป๊อปอัปข้อตกลง
+  document.getElementById("openTerms")
+    .addEventListener("click", () => {
+
+      openModal("termsModal");
+
+      acceptTermsBtn.disabled = true;
+      termsScroll.scrollTop = 0;
+
+      checkScrollBottom(
+        termsScroll,
+        acceptTermsBtn,
+        document.getElementById("termsHint")
+      );
+    });
+
+
+  // เปิดป๊อปอัปนโยบายความเป็นส่วนตัว
+  document.getElementById("openPrivacy")
+    .addEventListener("click", () => {
+
+      openModal("privacyModal");
+
+      acceptPrivacyBtn.disabled = true;
+      privacyScroll.scrollTop = 0;
+
+      checkScrollBottom(
+        privacyScroll,
+        acceptPrivacyBtn,
+        document.getElementById("privacyHint")
+      );
+    });
+
+
+  // ตรวจจับการเลื่อนอ่าน
+  termsScroll.addEventListener("scroll", () => {
+    checkScrollBottom(
+      termsScroll,
+      acceptTermsBtn,
+      document.getElementById("termsHint")
+    );
+  });
+
+
+  privacyScroll.addEventListener("scroll", () => {
+    checkScrollBottom(
+      privacyScroll,
+      acceptPrivacyBtn,
+      document.getElementById("privacyHint")
+    );
+  });
+
+
+  // ยอมรับข้อตกลง
+  acceptTermsBtn.addEventListener("click", () => {
+    if (acceptTermsBtn.disabled) return;
+
+    termsAccepted = true;
+
+    updateConsentStatus();
+    closeModal("termsModal");
+  });
+
+
+  // รับทราบนโยบายความเป็นส่วนตัว
+  acceptPrivacyBtn.addEventListener("click", () => {
+    if (acceptPrivacyBtn.disabled) return;
+
+    privacyRead = true;
+
+    updateConsentStatus();
+    closeModal("privacyModal");
+  });
+
+
+  // ========================================
+  // BUSINESS IMAGE VALIDATION
+  // ========================================
+
+  const imageInput =
+    document.getElementById("businessImage");
+
+  const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+
+// ========================================
+// IMAGE PREVIEW
+// ========================================
+
+const imagePreviewBox =
+  document.getElementById("imagePreviewBox");
+
+const imagePreview =
+  document.getElementById("imagePreview");
+
+const imageFileName =
+  document.getElementById("imageFileName");
+
+const imageFileSize =
+  document.getElementById("imageFileSize");
+
+const removeImageBtn =
+  document.getElementById("removeImage");
+
+let currentImageUrl = null;
+
+
+// แสดงตัวอย่างเมื่อเลือกรูป
+imageInput.addEventListener("change", () => {
+  const file = imageInput.files[0];
+
+  if (!file) {
+    clearImagePreview();
+    return;
+  }
+
+  // ตรวจสอบชนิดไฟล์
+  if (!allowedTypes.includes(file.type)) {
+    alert("รองรับเฉพาะไฟล์ JPG, PNG และ WEBP เท่านั้น");
+    imageInput.value = "";
+    clearImagePreview();
+    return;
+  }
+
+  // ตรวจสอบขนาดไฟล์
+  if (file.size > MAX_IMAGE_SIZE) {
+    alert("รูปภาพต้องมีขนาดไม่เกิน 5 MB");
+    imageInput.value = "";
+    clearImagePreview();
+    return;
+  }
+
+  // ล้าง URL รูปเดิม
+  if (currentImageUrl) {
+    URL.revokeObjectURL(currentImageUrl);
+  }
+
+  // สร้างตัวอย่างรูปภาพ
+  currentImageUrl = URL.createObjectURL(file);
+
+  imagePreview.src = currentImageUrl;
+  imageFileName.textContent = file.name;
+  imageFileSize.textContent =
+    `ขนาดไฟล์: ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+
+  imagePreviewBox.hidden = false;
+});
+
+
+// ลบรูปภาพที่เลือก
+removeImageBtn.addEventListener("click", () => {
+  imageInput.value = "";
+  clearImagePreview();
+});
+
+
+// ฟังก์ชันล้างตัวอย่างรูปภาพ
+function clearImagePreview() {
+  if (currentImageUrl) {
+    URL.revokeObjectURL(currentImageUrl);
+    currentImageUrl = null;
+  }
+
+  imagePreview.src = "";
+  imageFileName.textContent = "";
+  imageFileSize.textContent = "";
+  imagePreviewBox.hidden = true;
+}
+
+
+
+  // ========================================
+  // REGISTER FORM SUBMIT
+  // ========================================
+
+  document.getElementById("registerForm")
+    .addEventListener("submit", e => {
+
+      e.preventDefault();
+
+      // ตรวจสอบข้อตกลง
+      if (!termsAccepted) {
+        alert(
+          "กรุณาอ่านและยอมรับข้อตกลงและเงื่อนไขก่อนลงทะเบียน"
+        );
+
+        return;
+      }
+
+
+      // ตรวจสอบนโยบายความเป็นส่วนตัว
+      if (!privacyRead) {
+        alert(
+          "กรุณาอ่านนโยบายความเป็นส่วนตัวก่อนลงทะเบียน"
+        );
+
+        return;
+      }
+
+
+      // ตรวจสอบความยินยอมในการเผยแพร่
+      if (!publicationConsent.checked) {
+        alert(
+          "กรุณาให้ความยินยอมเกี่ยวกับการเผยแพร่ข้อมูลร้านค้าก่อนลงทะเบียน"
+        );
+
+        publicationConsent.focus();
+        return;
+      }
+
+
+      // ตรวจสอบว่ามีรูปภาพหรือไม่
+      const imageFile = imageInput.files[0];
+
+      if (!imageFile) {
+        alert("กรุณาเลือกรูปภาพร้านค้า");
+
+        imageInput.focus();
+        return;
+      }
+
+
+      // ตรวจสอบประเภทไฟล์
+      if (!allowedTypes.includes(imageFile.type)) {
+        alert(
+          "กรุณาเลือกไฟล์รูปภาพ JPG, PNG หรือ WEBP เท่านั้น"
+        );
+
+        imageInput.value = "";
+        imageInput.focus();
+
+        return;
+      }
+
+
+      // ตรวจสอบขนาดไฟล์
+      if (imageFile.size > MAX_IMAGE_SIZE) {
+        alert(
+          "รูปภาพต้องมีขนาดไม่เกิน 5 MB"
+        );
+
+        imageInput.value = "";
+        imageInput.focus();
+
+        return;
+      }
+
+
+      // อ่านข้อมูลแบบฟอร์ม
+      const data = Object.fromEntries(
+        new FormData(e.target).entries()
+      );
+
+
+      // แสดงข้อมูลสรุป
+      document.getElementById("submittedSummary").innerHTML = `
+        <strong>${escapeHTML(data.name)}</strong><br>
+
+        หมวดหมู่: ${escapeHTML(data.category)}<br>
+
+        โทรศัพท์: ${escapeHTML(data.phone)}<br>
+
+        ที่ตั้ง: ${escapeHTML(data.address)}<br>
+
+        รูปภาพ: ${escapeHTML(imageFile.name)}
+      `;
+
+
+      // ปิดหน้าต่างลงทะเบียน
+      closeModal("registerModal");
+
+
+      // เปิดหน้าต่างยืนยัน
+      openModal("confirmModal");
+
+
+      // รีเซ็ตแบบฟอร์ม
+      e.target.reset();
+
+      clearImagePreview();
+
+      // รีเซ็ตสถานะการยอมรับเอกสาร
+      termsAccepted = false;
+      privacyRead = false;
+
+      updateConsentStatus();
+    });
+
+
+  // ========================================
+  // MOBILE MENU
+  // ========================================
+
+  const menuToggle =
+    document.getElementById("menuToggle");
+
+  const nav =
+    document.getElementById("mainNav");
+
+
+  menuToggle.addEventListener("click", () => {
+    const opened = nav.classList.toggle("open");
+
+    menuToggle.setAttribute(
+      "aria-expanded",
+      String(opened)
+    );
+  });
+
+
+  nav.querySelectorAll("a").forEach(a => {
+    a.addEventListener("click", () => {
+      nav.classList.remove("open");
+
+      menuToggle.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+    });
+  });
+
+
+  // ========================================
+  // INITIAL RENDER
+  // ========================================
+
+  updateConsentStatus();
+  render();
+
+})();
