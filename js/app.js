@@ -253,18 +253,6 @@
   // REGISTER MODAL
   // ========================================
 
-  document.getElementById("openRegisterTop")
-    .addEventListener("click", () => {
-      openModal("registerModal");
-    });
-
-
-  document.getElementById("openRegisterBottom")
-    .addEventListener("click", () => {
-      openModal("registerModal");
-    });
-
-
   // ปุ่มปิด Modal
   document.querySelectorAll("[data-close]").forEach(btn => {
     btn.addEventListener("click", () => {
