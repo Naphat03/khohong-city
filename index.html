@@ -202,24 +202,50 @@
     </section>
   </div>
 
-  <div class="modal-backdrop" id="registerModal" hidden>
-    <section class="modal register-modal" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
-      <button class="modal-close" data-close="registerModal" aria-label="ปิด">×</button>
+<div class="modal-backdrop" id="registerModal" hidden>
+  <section class="modal register-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="ลงทะเบียนร้านค้า">
+
+    <button class="modal-close"
+      data-close="registerModal"
+      aria-label="ปิด">×</button>
+
+    <!-- GOOGLE LOGIN PAGE -->
+    <div id="googleLoginSection" class="google-login-section">
+
+      <p class="eyebrow">KHOHONG SMART CITY</p>
+
+      <div class="login-heading">
+        <h2>เข้าสู่ระบบก่อนลงทะเบียน</h2>
+        <p>เข้าสู่ระบบด้วยบัญชี Google เพื่อดำเนินการลงทะเบียนร้านค้า</p>
+      </div>
+
+      <div class="login-button-wrap">
+        <div id="googleLoginButton"></div>
+      </div>
+
+      <p id="googleLoginStatus" role="status">
+        กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ
+      </p>
+
+      <p class="login-footer">
+        ระบบใช้ข้อมูลบัญชี Google เพื่อยืนยันตัวตนผู้ลงทะเบียน
+      </p>
+
+    </div>
+
+    <!-- REGISTER FORM PAGE -->
+    <form id="registerForm" hidden style="display:none;">
+
       <p class="eyebrow">BUSINESS REGISTRATION</p>
+
       <h2 id="registerTitle">ลงทะเบียนร้านค้า</h2>
-      <p class="modal-intro">กรอกข้อมูลเบื้องต้นเพื่อเสนอร้านค้าเข้าสู่เว็บไซต์เพื่อประชาสัมพันธ์</p>
-     
- <!-- GOOGLE LOGIN -->
-<div id="googleLoginSection" class="google-login-section">
-  <h3>เข้าสู่ระบบก่อนลงทะเบียน</h3>
-  <p>กรุณาเข้าสู่ระบบด้วยบัญชี Google เพื่อยืนยันตัวตนผู้ประกอบการ</p>
 
-  <div id="googleLoginButton"></div>
-
-  <p id="googleLoginStatus" role="status">
-    ยังไม่ได้เข้าสู่ระบบ
-  </p>
-</div>
+      <p class="modal-intro">
+        กรอกข้อมูลเบื้องต้นเพื่อเสนอร้านค้าเข้าสู่เว็บไซต์เพื่อประชาสัมพันธ์
+      </p>
 <!-- REGISTER FORM -->
 <form id="registerForm" hidden style="display: none;">
   <label>ชื่อร้านค้า <span>*</span>
