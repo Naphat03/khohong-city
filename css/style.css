@@ -1494,3 +1494,76 @@ button, a {
 #googleLoginSection[hidden] {
   display: none !important;
 }
+/* ==================================
+   GOOGLE LOGIN PAGE DESIGN
+================================== */
+
+.google-login-section {
+  padding: 32px 12px 24px;
+  text-align: center;
+}
+
+.google-login-section .eyebrow {
+  color: #71899a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+}
+
+.login-heading {
+  margin: 0 auto 28px;
+  max-width: 390px;
+}
+
+.login-heading h2 {
+  color: #153e5c;
+  font-size: 23px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.login-heading p {
+  color: #788894;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.login-button-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+#googleLoginStatus {
+  color: #71808b;
+  font-size: 12px;
+  margin: 12px 0;
+  text-align: center;
+}
+
+.login-footer {
+  border-top: 1px solid #e8edf0;
+  color: #98a3aa;
+  font-size: 10px;
+  line-height: 1.7;
+  margin: 28px auto 0;
+  max-width: 390px;
+  padding-top: 18px;
+}
+
+#registerForm[hidden],
+#googleLoginSection[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 480px) {
+  .google-login-section {
+    padding: 25px 4px 18px;
+  }
+
+  .login-heading h2 {
+    font-size: 20px;
+  }
+}
