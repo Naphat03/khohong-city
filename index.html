@@ -8,6 +8,7 @@
   <meta name="description" content="KHOHONG SMART CITY ศูนย์รวมข้อมูลร้านค้าและผู้ประกอบการในพื้นที่เทศบาลเมืองคอหงส์">
   <title>KHOHONG SMART CITY | ค้นหาร้านค้าและธุรกิจในคอหงส์</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <header class="header">
@@ -208,7 +209,7 @@
       <h2 id="registerTitle">ลงทะเบียนร้านค้า</h2>
       <p class="modal-intro">กรอกข้อมูลเบื้องต้นเพื่อเสนอร้านค้าเข้าสู่เว็บไซต์เพื่อประชาสัมพันธ์</p>
 
-      <form id="registerForm">
+      <form id="registerForm" hidden>
         <label>ชื่อร้านค้า <span>*</span>
           <input name="name" required maxlength="100" placeholder="ระบุชื่อร้านค้า">
         </label>
@@ -277,7 +278,16 @@
         <div class="social-contact">
         <h3>ช่องทางติดต่อออนไลน์</h3>
         <p class="modal-intro">เพิ่มช่องทางให้ประชาชนสามารถติดต่อร้านค้าได้ง่ายขึ้น (ไม่บังคับ)</p>
+        <div id="googleLoginSection" class="google-login-section">
+  <h3>เข้าสู่ระบบก่อนลงทะเบียน</h3>
+  <p>กรุณาเข้าสู่ระบบด้วยบัญชี Google เพื่อยืนยันตัวตนผู้ประกอบการ</p>
 
+  <div id="googleLoginButton"></div>
+
+  <p id="googleLoginStatus" role="status">
+    ยังไม่ได้เข้าสู่ระบบ
+  </p>
+</div>
         <label>
         Facebook URL
         <input
