@@ -49,3 +49,95 @@ button, a {
 #registerModal .google-consent-hint {
   margin-top: 10px;
 }
+/* Google Login - Formal Layout */
+#registerModal .google-login-section {
+  text-align: center;
+  padding: 34px 28px 26px;
+}
+
+#registerModal .login-heading h2 {
+  color: #153e5c;
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+#registerModal .login-heading p {
+  color: #71808b;
+  font-size: 12px;
+}
+
+#registerModal .login-button-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 24px auto 28px;
+  transition: opacity .2s;
+}
+
+#registerModal .google-data-consent {
+  display: block;
+  text-align: left;
+  padding: 20px;
+  background: #f6f8fa;
+  border: 1px solid #dce4e9;
+  border-radius: 10px;
+  margin: 0 auto 14px;
+}
+
+#registerModal .google-data-consent h3 {
+  color: #153e5c;
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+#registerModal .google-data-consent > p {
+  color: #5d6d79;
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 0 0 16px;
+}
+
+#registerModal label.google-consent-checkbox {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 11px;
+  padding: 13px;
+  margin: 0;
+  background: #fff;
+  border: 1px solid #dce4e9;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #344b5b;
+}
+
+#registerModal .google-consent-checkbox input {
+  display: block !important;
+  flex: 0 0 18px;
+  width: 18px !important;
+  height: 18px;
+  margin: 3px 0 0 !important;
+  accent-color: #153e5c;
+}
+
+#registerModal .google-consent-checkbox span {
+  flex: 1;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #344b5b;
+}
+
+#registerModal .google-consent-hint {
+  font-size: 12px;
+  color: #8a6b3f;
+  margin: 10px 0;
+}
+
+#registerModal .login-footer {
+  border-top: 1px solid #e7ecef;
+  padding-top: 15px;
+  margin-top: 20px;
+  color: #84919a;
+  font-size: 11px;
+}
