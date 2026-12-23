@@ -1486,3 +1486,11 @@ button, a {
 .remove-image:hover {
   background: #fff3f1;
 }
+/* ซ่อนแบบฟอร์มจนกว่าจะเข้าสู่ระบบ Google */
+#registerForm[hidden] {
+  display: none !important;
+}
+
+#googleLoginSection[hidden] {
+  display: none !important;
+}
