@@ -1662,3 +1662,25 @@ button, a {
   text-align: center;
 }
 
+.google-login-section {
+  padding: 42px 20px 30px;
+  text-align: center;
+}
+
+.login-heading {
+  margin: 25px auto 30px;
+  max-width: 390px;
+}
+
+.login-heading h2 {
+  color: #153e5c;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.login-heading p {
+  color: #788894;
+  font-size: 14px;
+  line-height: 1.8;
+}
