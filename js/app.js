@@ -717,8 +717,7 @@ function clearImagePreview() {
     size: "large",
     text: "signin_with",
     shape: "rectangular",
-    width: 320,
-    logo_alignment: "left"
+    width: 320
   }
 );
   }
