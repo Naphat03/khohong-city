@@ -4,7 +4,7 @@
   // ========================================
 
   // ใส่ URL เว็บแอปจาก Apps Script (ลงท้ายด้วย /exec)
-  const API_URL = "ใส่_URL_เว็บแอป_ที่นี่";
+  const API_URL = "https://script.google.com/macros/s/AKfycbyXQvBa1_SHIvfkH7np5b8GGCyo8YD5M-vgEaTWLnKJQo3AcdKTYZ4mX0AnObV6kNFK/exec";
 
   // ========================================
   // SAMPLE BUSINESS DATA
