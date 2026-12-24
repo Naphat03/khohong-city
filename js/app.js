@@ -1,10 +1,16 @@
-
 (() => {
+  // ========================================
+  // GOOGLE SHEET API
+  // ========================================
+
+  // ใส่ URL เว็บแอปจาก Apps Script (ลงท้ายด้วย /exec)
+  const API_URL = "ใส่_URL_เว็บแอป_ที่นี่";
+
   // ========================================
   // SAMPLE BUSINESS DATA
   // ========================================
 
-  const businesses = [
+  let businesses = [
     {id:1,name:"ครัวคอหงส์",category:"ร้านอาหาร",description:"อาหารจานเดียวและอาหารไทย รสชาติจัดจ้านแบบท้องถิ่น",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-000",kind:"food",symbol:"♨"},
     {id:2,name:"บ้านกาแฟ",category:"คาเฟ่",description:"กาแฟ เครื่องดื่ม และเบเกอรี่ บรรยากาศสบาย ๆ",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-001",kind:"cafe",symbol:"☕"},
     {id:3,name:"คอหงส์มาร์ท",category:"ร้านค้า",description:"ร้านค้าปลีกสินค้าอุปโภคบริโภคสำหรับชุมชน",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-002",kind:"shop",symbol:"▣"},
@@ -13,6 +19,7 @@
     {id:6,name:"อบอุ่นเบเกอรี่",category:"คาเฟ่",description:"ขนมอบและเบเกอรี่ทำสดใหม่ในแต่ละวัน",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-005",kind:"bakery",symbol:"♧"}
   ];
 
+  let isLive = false; // true เมื่อโหลดข้อมูลจริงจาก Sheet ได้
   let activeCategory = "all";
   let searchTerm = "";
 
@@ -33,6 +40,17 @@
       "'": "&#39;"
     }[c]));
 
+  const photo = (b) => b.image
+    ? `<img src="${escapeHTML(b.image)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+    : "";
+
+  const fileToBase64 = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = () => reject(new Error("อ่านไฟล์รูปไม่สำเร็จ"));
+    reader.readAsDataURL(file);
+  });
+
   document.getElementById("year").textContent =
     new Date().getFullYear();
 
@@ -49,7 +67,8 @@
       <article class="business-card">
         <div class="business-image ${b.kind}">
           <span class="image-symbol">${b.symbol}</span>
-          <span class="image-label">KHOHONG CITY · SAMPLE</span>
+          ${photo(b)}
+          <span class="image-label">KHOHONG CITY${isLive ? "" : " · SAMPLE"}</span>
         </div>
 
         <div class="business-body">
@@ -92,10 +111,43 @@
     grid.innerHTML = list.map(card).join("");
 
     resultText.textContent =
-      `พบ ${list.length} รายการ (ข้อมูลตัวอย่าง)`;
+      `พบ ${list.length} รายการ${isLive ? "" : " (ข้อมูลตัวอย่าง)"}`;
 
     emptyState.hidden = list.length !== 0;
     grid.hidden = list.length === 0;
+  }
+
+
+  // ========================================
+  // LOAD DATA FROM GOOGLE SHEET
+  // ========================================
+
+  const STYLE_BY_CATEGORY = {
+    "ร้านอาหาร": { kind: "food", symbol: "♨" },
+    "คาเฟ่": { kind: "cafe", symbol: "☕" },
+    "ร้านค้า": { kind: "shop", symbol: "▣" },
+    "บริการ": { kind: "service", symbol: "⚙" },
+    "สุขภาพ": { kind: "health", symbol: "＋" }
+  };
+
+  async function loadBusinesses() {
+    try {
+      const res = await fetch(API_URL);
+      const list = await res.json();
+      if (!Array.isArray(list)) throw new Error("ข้อมูลไม่ถูกต้อง");
+
+      businesses = list.map(b => ({ ...b, ...STYLE_BY_CATEGORY[b.category] }));
+      isLive = true;
+
+      const count = document.getElementById("businessCount");
+      count.textContent = businesses.length;
+      count.nextElementSibling.textContent = "ธุรกิจในระบบ";
+      document.querySelector(".demo-notice").hidden = true;
+
+      render();
+    } catch (error) {
+      console.error("โหลดข้อมูลร้านค้าไม่สำเร็จ", error);
+    }
   }
 
 
@@ -210,6 +262,7 @@
       <div class="detail-hero">
         <div class="business-image ${b.kind}">
           <span class="image-symbol">${b.symbol}</span>
+          ${photo(b)}
         </div>
 
         <span class="business-category">
@@ -240,9 +293,9 @@
         </div>
       </div>
 
-      <p class="form-note">
+      ${isLive ? "" : `<p class="form-note">
         ข้อมูลร้านค้านี้เป็นข้อมูลตัวอย่างสำหรับทดสอบหน้ารายละเอียดเท่านั้น
-      </p>
+      </p>`}
     `;
 
     openModal("detailModal");
@@ -252,18 +305,6 @@
   // ========================================
   // REGISTER MODAL
   // ========================================
-
-  document.getElementById("openRegisterTop")
-    .addEventListener("click", () => {
-      openModal("registerModal");
-    });
-
-
-  document.getElementById("openRegisterBottom")
-    .addEventListener("click", () => {
-      openModal("registerModal");
-    });
-
 
   // ปุ่มปิด Modal
   document.querySelectorAll("[data-close]").forEach(btn => {
@@ -313,19 +354,13 @@
       ? "✓ ยอมรับแล้ว"
       : "ยังไม่ได้ยอมรับ";
 
-    termsStatus.classList.toggle(
-      "done",
-      termsAccepted
-    );
+    termsStatus.classList.toggle("done", termsAccepted);
 
     privacyStatus.textContent = privacyRead
       ? "✓ อ่านแล้ว"
       : "ยังไม่ได้อ่าน";
 
-    privacyStatus.classList.toggle(
-      "done",
-      privacyRead
-    );
+    privacyStatus.classList.toggle("done", privacyRead);
   }
 
 
@@ -445,90 +480,89 @@
   ];
 
 
-// ========================================
-// IMAGE PREVIEW
-// ========================================
+  // ========================================
+  // IMAGE PREVIEW
+  // ========================================
 
-const imagePreviewBox =
-  document.getElementById("imagePreviewBox");
+  const imagePreviewBox =
+    document.getElementById("imagePreviewBox");
 
-const imagePreview =
-  document.getElementById("imagePreview");
+  const imagePreview =
+    document.getElementById("imagePreview");
 
-const imageFileName =
-  document.getElementById("imageFileName");
+  const imageFileName =
+    document.getElementById("imageFileName");
 
-const imageFileSize =
-  document.getElementById("imageFileSize");
+  const imageFileSize =
+    document.getElementById("imageFileSize");
 
-const removeImageBtn =
-  document.getElementById("removeImage");
+  const removeImageBtn =
+    document.getElementById("removeImage");
 
-let currentImageUrl = null;
+  let currentImageUrl = null;
 
 
-// แสดงตัวอย่างเมื่อเลือกรูป
-imageInput.addEventListener("change", () => {
-  const file = imageInput.files[0];
+  // แสดงตัวอย่างเมื่อเลือกรูป
+  imageInput.addEventListener("change", () => {
+    const file = imageInput.files[0];
 
-  if (!file) {
-    clearImagePreview();
-    return;
-  }
+    if (!file) {
+      clearImagePreview();
+      return;
+    }
 
-  // ตรวจสอบชนิดไฟล์
-  if (!allowedTypes.includes(file.type)) {
-    alert("รองรับเฉพาะไฟล์ JPG, PNG และ WEBP เท่านั้น");
+    // ตรวจสอบชนิดไฟล์
+    if (!allowedTypes.includes(file.type)) {
+      alert("รองรับเฉพาะไฟล์ JPG, PNG และ WEBP เท่านั้น");
+      imageInput.value = "";
+      clearImagePreview();
+      return;
+    }
+
+    // ตรวจสอบขนาดไฟล์
+    if (file.size > MAX_IMAGE_SIZE) {
+      alert("รูปภาพต้องมีขนาดไม่เกิน 5 MB");
+      imageInput.value = "";
+      clearImagePreview();
+      return;
+    }
+
+    // ล้าง URL รูปเดิม
+    if (currentImageUrl) {
+      URL.revokeObjectURL(currentImageUrl);
+    }
+
+    // สร้างตัวอย่างรูปภาพ
+    currentImageUrl = URL.createObjectURL(file);
+
+    imagePreview.src = currentImageUrl;
+    imageFileName.textContent = file.name;
+    imageFileSize.textContent =
+      `ขนาดไฟล์: ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+
+    imagePreviewBox.hidden = false;
+  });
+
+
+  // ลบรูปภาพที่เลือก
+  removeImageBtn.addEventListener("click", () => {
     imageInput.value = "";
     clearImagePreview();
-    return;
+  });
+
+
+  // ฟังก์ชันล้างตัวอย่างรูปภาพ
+  function clearImagePreview() {
+    if (currentImageUrl) {
+      URL.revokeObjectURL(currentImageUrl);
+      currentImageUrl = null;
+    }
+
+    imagePreview.src = "";
+    imageFileName.textContent = "";
+    imageFileSize.textContent = "";
+    imagePreviewBox.hidden = true;
   }
-
-  // ตรวจสอบขนาดไฟล์
-  if (file.size > MAX_IMAGE_SIZE) {
-    alert("รูปภาพต้องมีขนาดไม่เกิน 5 MB");
-    imageInput.value = "";
-    clearImagePreview();
-    return;
-  }
-
-  // ล้าง URL รูปเดิม
-  if (currentImageUrl) {
-    URL.revokeObjectURL(currentImageUrl);
-  }
-
-  // สร้างตัวอย่างรูปภาพ
-  currentImageUrl = URL.createObjectURL(file);
-
-  imagePreview.src = currentImageUrl;
-  imageFileName.textContent = file.name;
-  imageFileSize.textContent =
-    `ขนาดไฟล์: ${(file.size / 1024 / 1024).toFixed(2)} MB`;
-
-  imagePreviewBox.hidden = false;
-});
-
-
-// ลบรูปภาพที่เลือก
-removeImageBtn.addEventListener("click", () => {
-  imageInput.value = "";
-  clearImagePreview();
-});
-
-
-// ฟังก์ชันล้างตัวอย่างรูปภาพ
-function clearImagePreview() {
-  if (currentImageUrl) {
-    URL.revokeObjectURL(currentImageUrl);
-    currentImageUrl = null;
-  }
-
-  imagePreview.src = "";
-  imageFileName.textContent = "";
-  imageFileSize.textContent = "";
-  imagePreviewBox.hidden = true;
-}
-
 
 
   // ========================================
@@ -536,105 +570,105 @@ function clearImagePreview() {
   // ========================================
 
   document.getElementById("registerForm")
-    .addEventListener("submit", e => {
+    .addEventListener("submit", async e => {
 
       e.preventDefault();
+      const form = e.target;
 
       // ตรวจสอบข้อตกลง
       if (!termsAccepted) {
-        alert(
-          "กรุณาอ่านและยอมรับข้อตกลงและเงื่อนไขก่อนลงทะเบียน"
-        );
-
+        alert("กรุณาอ่านและยอมรับข้อตกลงและเงื่อนไขก่อนลงทะเบียน");
         return;
       }
-
 
       // ตรวจสอบนโยบายความเป็นส่วนตัว
       if (!privacyRead) {
-        alert(
-          "กรุณาอ่านนโยบายความเป็นส่วนตัวก่อนลงทะเบียน"
-        );
-
+        alert("กรุณาอ่านนโยบายความเป็นส่วนตัวก่อนลงทะเบียน");
         return;
       }
-
 
       // ตรวจสอบว่ามีรูปภาพหรือไม่
       const imageFile = imageInput.files[0];
 
       if (!imageFile) {
         alert("กรุณาเลือกรูปภาพร้านค้า");
-
         imageInput.focus();
         return;
       }
-
 
       // ตรวจสอบประเภทไฟล์
       if (!allowedTypes.includes(imageFile.type)) {
-        alert(
-          "กรุณาเลือกไฟล์รูปภาพ JPG, PNG หรือ WEBP เท่านั้น"
-        );
-
+        alert("กรุณาเลือกไฟล์รูปภาพ JPG, PNG หรือ WEBP เท่านั้น");
         imageInput.value = "";
         imageInput.focus();
-
         return;
       }
-
 
       // ตรวจสอบขนาดไฟล์
       if (imageFile.size > MAX_IMAGE_SIZE) {
-        alert(
-          "รูปภาพต้องมีขนาดไม่เกิน 5 MB"
-        );
-
+        alert("รูปภาพต้องมีขนาดไม่เกิน 5 MB");
         imageInput.value = "";
         imageInput.focus();
-
         return;
       }
 
-
       // อ่านข้อมูลแบบฟอร์ม
       const data = Object.fromEntries(
-        new FormData(e.target).entries()
+        new FormData(form).entries()
       );
+      delete data.businessImage;
 
+      const button = form.querySelector(".submit-button");
+      const buttonHTML = button.innerHTML;
+      button.disabled = true;
+      button.textContent = "กำลังส่งข้อมูล...";
 
-      // แสดงข้อมูลสรุป
-      document.getElementById("submittedSummary").innerHTML = `
-        <strong>${escapeHTML(data.name)}</strong><br>
+      try {
+        data.idToken = googleIdToken;
+        data.imageName = imageFile.name;
+        data.imageType = imageFile.type;
+        data.imageData = await fileToBase64(imageFile);
 
-        หมวดหมู่: ${escapeHTML(data.category)}<br>
+        // ใช้ text/plain เพื่อเลี่ยงปัญหา CORS กับ Apps Script
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (!result.ok) throw new Error(result.message);
 
-        โทรศัพท์: ${escapeHTML(data.phone)}<br>
+        // แสดงข้อมูลสรุป
+        document.getElementById("submittedSummary").innerHTML = `
+          <strong>${escapeHTML(data.name)}</strong><br>
+          หมวดหมู่: ${escapeHTML(data.category)}<br>
+          โทรศัพท์: ${escapeHTML(data.phone)}<br>
+          ที่ตั้ง: ${escapeHTML(data.address)}<br>
+          รูปภาพ: ${escapeHTML(imageFile.name)}
+        `;
 
-        ที่ตั้ง: ${escapeHTML(data.address)}<br>
+        document.querySelector("#confirmModal h2").textContent =
+          "ส่งข้อมูลเรียบร้อย";
+        document.querySelector("#confirmModal p").textContent =
+          "ข้อมูลของท่านอยู่ระหว่างรอเจ้าหน้าที่ตรวจสอบและอนุมัติ";
 
-        รูปภาพ: ${escapeHTML(imageFile.name)}
-      `;
+        closeModal("registerModal");
+        openModal("confirmModal");
 
+        // รีเซ็ตแบบฟอร์ม
+        form.reset();
+        clearImagePreview();
 
-      // ปิดหน้าต่างลงทะเบียน
-      closeModal("registerModal");
+        termsAccepted = false;
+        privacyRead = false;
+        updateConsentStatus();
 
-
-      // เปิดหน้าต่างยืนยัน
-      openModal("confirmModal");
-
-
-      // รีเซ็ตแบบฟอร์ม
-      e.target.reset();
-
-      clearImagePreview();
-
-      // รีเซ็ตสถานะการยอมรับเอกสาร
-      termsAccepted = false;
-      privacyRead = false;
-
-      updateConsentStatus();
+      } catch (error) {
+        alert("ส่งข้อมูลไม่สำเร็จ: " + error.message);
+      } finally {
+        button.disabled = false;
+        button.innerHTML = buttonHTML;
+      }
     });
 
 
@@ -652,21 +686,14 @@ function clearImagePreview() {
   menuToggle.addEventListener("click", () => {
     const opened = nav.classList.toggle("open");
 
-    menuToggle.setAttribute(
-      "aria-expanded",
-      String(opened)
-    );
+    menuToggle.setAttribute("aria-expanded", String(opened));
   });
 
 
   nav.querySelectorAll("a").forEach(a => {
     a.addEventListener("click", () => {
       nav.classList.remove("open");
-
-      menuToggle.setAttribute(
-        "aria-expanded",
-        "false"
-      );
+      menuToggle.setAttribute("aria-expanded", "false");
     });
   });
 
@@ -761,13 +788,16 @@ function clearImagePreview() {
     googleIdToken = response.credential;
 
     try {
-      const payload = JSON.parse(
+      // แปลงเป็น UTF-8 เพื่อให้ชื่อภาษาไทยแสดงถูกต้อง
+      const bytes = Uint8Array.from(
         atob(
           googleIdToken.split(".")[1]
             .replace(/-/g, "+")
             .replace(/_/g, "/")
-        )
+        ),
+        c => c.charCodeAt(0)
       );
+      const payload = JSON.parse(new TextDecoder().decode(bytes));
 
       googleLoginStatus.textContent =
         "เข้าสู่ระบบแล้ว: " + (payload.name || payload.email);
@@ -817,5 +847,6 @@ function clearImagePreview() {
 
   updateConsentStatus();
   render();
+  loadBusinesses();
 
 })();
