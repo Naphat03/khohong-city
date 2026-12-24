@@ -1,16 +1,10 @@
+
 (() => {
-  // ========================================
-  // GOOGLE SHEET API
-  // ========================================
-
-  // ใส่ URL เว็บแอปจาก Apps Script (ลงท้ายด้วย /exec)
-  const API_URL = "https://script.google.com/macros/s/AKfycbyXQvBa1_SHIvfkH7np5b8GGCyo8YD5M-vgEaTWLnKJQo3AcdKTYZ4mX0AnObV6kNFK/exec";
-
   // ========================================
   // SAMPLE BUSINESS DATA
   // ========================================
 
-  let businesses = [
+  const businesses = [
     {id:1,name:"ครัวคอหงส์",category:"ร้านอาหาร",description:"อาหารจานเดียวและอาหารไทย รสชาติจัดจ้านแบบท้องถิ่น",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-000",kind:"food",symbol:"♨"},
     {id:2,name:"บ้านกาแฟ",category:"คาเฟ่",description:"กาแฟ เครื่องดื่ม และเบเกอรี่ บรรยากาศสบาย ๆ",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-001",kind:"cafe",symbol:"☕"},
     {id:3,name:"คอหงส์มาร์ท",category:"ร้านค้า",description:"ร้านค้าปลีกสินค้าอุปโภคบริโภคสำหรับชุมชน",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-002",kind:"shop",symbol:"▣"},
@@ -19,7 +13,6 @@
     {id:6,name:"อบอุ่นเบเกอรี่",category:"คาเฟ่",description:"ขนมอบและเบเกอรี่ทำสดใหม่ในแต่ละวัน",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-005",kind:"bakery",symbol:"♧"}
   ];
 
-  let isLive = false; // true เมื่อโหลดข้อมูลจริงจาก Sheet ได้
   let activeCategory = "all";
   let searchTerm = "";
 
@@ -40,17 +33,6 @@
       "'": "&#39;"
     }[c]));
 
-  const photo = (b) => b.image
-    ? `<img src="${escapeHTML(b.image)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
-    : "";
-
-  const fileToBase64 = (file) => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result.split(",")[1]);
-    reader.onerror = () => reject(new Error("อ่านไฟล์รูปไม่สำเร็จ"));
-    reader.readAsDataURL(file);
-  });
-
   document.getElementById("year").textContent =
     new Date().getFullYear();
 
@@ -67,8 +49,7 @@
       <article class="business-card">
         <div class="business-image ${b.kind}">
           <span class="image-symbol">${b.symbol}</span>
-          ${photo(b)}
-          <span class="image-label">KHOHONG CITY${isLive ? "" : " · SAMPLE"}</span>
+          <span class="image-label">KHOHONG CITY · SAMPLE</span>
         </div>
 
         <div class="business-body">
@@ -111,43 +92,10 @@
     grid.innerHTML = list.map(card).join("");
 
     resultText.textContent =
-      `พบ ${list.length} รายการ${isLive ? "" : " (ข้อมูลตัวอย่าง)"}`;
+      `พบ ${list.length} รายการ (ข้อมูลตัวอย่าง)`;
 
     emptyState.hidden = list.length !== 0;
     grid.hidden = list.length === 0;
-  }
-
-
-  // ========================================
-  // LOAD DATA FROM GOOGLE SHEET
-  // ========================================
-
-  const STYLE_BY_CATEGORY = {
-    "ร้านอาหาร": { kind: "food", symbol: "♨" },
-    "คาเฟ่": { kind: "cafe", symbol: "☕" },
-    "ร้านค้า": { kind: "shop", symbol: "▣" },
-    "บริการ": { kind: "service", symbol: "⚙" },
-    "สุขภาพ": { kind: "health", symbol: "＋" }
-  };
-
-  async function loadBusinesses() {
-    try {
-      const res = await fetch(API_URL);
-      const list = await res.json();
-      if (!Array.isArray(list)) throw new Error("ข้อมูลไม่ถูกต้อง");
-
-      businesses = list.map(b => ({ ...b, ...STYLE_BY_CATEGORY[b.category] }));
-      isLive = true;
-
-      const count = document.getElementById("businessCount");
-      count.textContent = businesses.length;
-      count.nextElementSibling.textContent = "ธุรกิจในระบบ";
-      document.querySelector(".demo-notice").hidden = true;
-
-      render();
-    } catch (error) {
-      console.error("โหลดข้อมูลร้านค้าไม่สำเร็จ", error);
-    }
   }
 
 
@@ -262,7 +210,6 @@
       <div class="detail-hero">
         <div class="business-image ${b.kind}">
           <span class="image-symbol">${b.symbol}</span>
-          ${photo(b)}
         </div>
 
         <span class="business-category">
@@ -293,9 +240,9 @@
         </div>
       </div>
 
-      ${isLive ? "" : `<p class="form-note">
+      <p class="form-note">
         ข้อมูลร้านค้านี้เป็นข้อมูลตัวอย่างสำหรับทดสอบหน้ารายละเอียดเท่านั้น
-      </p>`}
+      </p>
     `;
 
     openModal("detailModal");
@@ -305,6 +252,18 @@
   // ========================================
   // REGISTER MODAL
   // ========================================
+
+  document.getElementById("openRegisterTop")
+    .addEventListener("click", () => {
+      openModal("registerModal");
+    });
+
+
+  document.getElementById("openRegisterBottom")
+    .addEventListener("click", () => {
+      openModal("registerModal");
+    });
+
 
   // ปุ่มปิด Modal
   document.querySelectorAll("[data-close]").forEach(btn => {
@@ -354,13 +313,19 @@
       ? "✓ ยอมรับแล้ว"
       : "ยังไม่ได้ยอมรับ";
 
-    termsStatus.classList.toggle("done", termsAccepted);
+    termsStatus.classList.toggle(
+      "done",
+      termsAccepted
+    );
 
     privacyStatus.textContent = privacyRead
       ? "✓ อ่านแล้ว"
       : "ยังไม่ได้อ่าน";
 
-    privacyStatus.classList.toggle("done", privacyRead);
+    privacyStatus.classList.toggle(
+      "done",
+      privacyRead
+    );
   }
 
 
@@ -471,7 +436,7 @@
   const imageInput =
     document.getElementById("businessImage");
 
-  const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+  const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 
   const allowedTypes = [
     "image/jpeg",
@@ -480,100 +445,119 @@
   ];
 
 
-  // ========================================
-  // IMAGE PREVIEW
-  // ========================================
+// ========================================
+// IMAGE PREVIEW
+// ========================================
 
-  const imagePreviewBox =
-    document.getElementById("imagePreviewBox");
+const imagePreviewBox =
+  document.getElementById("imagePreviewBox");
 
-  const imagePreview =
-    document.getElementById("imagePreview");
+const imagePreview =
+  document.getElementById("imagePreview");
 
-  const imageFileName =
-    document.getElementById("imageFileName");
+const imageFileName =
+  document.getElementById("imageFileName");
 
-  const imageFileSize =
-    document.getElementById("imageFileSize");
+const imageFileSize =
+  document.getElementById("imageFileSize");
 
-  const removeImageBtn =
-    document.getElementById("removeImage");
+const removeImageBtn =
+  document.getElementById("removeImage");
 
-  let currentImageUrl = null;
-
-
-  // แสดงตัวอย่างเมื่อเลือกรูป
-  imageInput.addEventListener("change", () => {
-    const file = imageInput.files[0];
-
-    if (!file) {
-      clearImagePreview();
-      return;
-    }
-
-    // ตรวจสอบชนิดไฟล์
-    if (!allowedTypes.includes(file.type)) {
-      alert("รองรับเฉพาะไฟล์ JPG, PNG และ WEBP เท่านั้น");
-      imageInput.value = "";
-      clearImagePreview();
-      return;
-    }
-
-    // ตรวจสอบขนาดไฟล์
-    if (file.size > MAX_IMAGE_SIZE) {
-      alert("รูปภาพต้องมีขนาดไม่เกิน 5 MB");
-      imageInput.value = "";
-      clearImagePreview();
-      return;
-    }
-
-    // ล้าง URL รูปเดิม
-    if (currentImageUrl) {
-      URL.revokeObjectURL(currentImageUrl);
-    }
-
-    // สร้างตัวอย่างรูปภาพ
-    currentImageUrl = URL.createObjectURL(file);
-
-    imagePreview.src = currentImageUrl;
-    imageFileName.textContent = file.name;
-    imageFileSize.textContent =
-      `ขนาดไฟล์: ${(file.size / 1024 / 1024).toFixed(2)} MB`;
-
-    imagePreviewBox.hidden = false;
-  });
+let currentImageUrl = null;
 
 
-  // ลบรูปภาพที่เลือก
-  removeImageBtn.addEventListener("click", () => {
-    imageInput.value = "";
+// แสดงตัวอย่างเมื่อเลือกรูป
+imageInput.addEventListener("change", () => {
+  const file = imageInput.files[0];
+
+  if (!file) {
     clearImagePreview();
-  });
-
-
-  // ฟังก์ชันล้างตัวอย่างรูปภาพ
-  function clearImagePreview() {
-    if (currentImageUrl) {
-      URL.revokeObjectURL(currentImageUrl);
-      currentImageUrl = null;
-    }
-
-    imagePreview.src = "";
-    imageFileName.textContent = "";
-    imageFileSize.textContent = "";
-    imagePreviewBox.hidden = true;
+    return;
   }
 
+  // ตรวจสอบชนิดไฟล์
+  if (!allowedTypes.includes(file.type)) {
+    alert("รองรับเฉพาะไฟล์ JPG, PNG และ WEBP เท่านั้น");
+    imageInput.value = "";
+    clearImagePreview();
+    return;
+  }
+
+  // ตรวจสอบขนาดไฟล์
+  if (file.size > MAX_IMAGE_SIZE) {
+    alert("รูปภาพต้องมีขนาดไม่เกิน 2 MB");
+    imageInput.value = "";
+    clearImagePreview();
+    return;
+  }
+
+  // ล้าง URL รูปเดิม
+  if (currentImageUrl) {
+    URL.revokeObjectURL(currentImageUrl);
+  }
+
+  // สร้างตัวอย่างรูปภาพ
+  currentImageUrl = URL.createObjectURL(file);
+
+  imagePreview.src = currentImageUrl;
+  imageFileName.textContent = file.name;
+  imageFileSize.textContent =
+    `ขนาดไฟล์: ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+
+  imagePreviewBox.hidden = false;
+});
+
+
+// ลบรูปภาพที่เลือก
+removeImageBtn.addEventListener("click", () => {
+  imageInput.value = "";
+  clearImagePreview();
+});
+
+
+// ฟังก์ชันล้างตัวอย่างรูปภาพ
+function clearImagePreview() {
+  if (currentImageUrl) {
+    URL.revokeObjectURL(currentImageUrl);
+    currentImageUrl = null;
+  }
+
+  imagePreview.src = "";
+  imageFileName.textContent = "";
+  imageFileSize.textContent = "";
+  imagePreviewBox.hidden = true;
+}
+
+
 
   // ========================================
-  // REGISTER FORM SUBMIT
+  // REGISTER FORM SUBMIT - CONNECT TO APPS SCRIPT
   // ========================================
 
+  const APPS_SCRIPT_URL =
+    "https://script.google.com/macros/s/AKfycbyXQvBa1_SHIvfkH7np5b8GGCyo8YD5M-vgEaTWLnKJQo3AcdKTYZ4mX0AnObV6kNFK/exec";
+
+  // แปลงรูปภาพเป็น Data URL เพื่อส่งไปยัง Apps Script
+  function fileToDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(
+        new Error("ไม่สามารถอ่านรูปภาพได้")
+      );
+
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ใช้ getElementById โดยตรง เพื่อไม่อ้างถึงตัวแปร
+  // registerForm ก่อนที่จะประกาศในส่วน Google Login
   document.getElementById("registerForm")
     .addEventListener("submit", async e => {
 
       e.preventDefault();
-      const form = e.target;
 
       // ตรวจสอบข้อตกลง
       if (!termsAccepted) {
@@ -587,7 +571,13 @@
         return;
       }
 
-      // ตรวจสอบว่ามีรูปภาพหรือไม่
+      // ตรวจสอบ Google Login
+      if (!googleIdToken) {
+        alert("กรุณาเข้าสู่ระบบด้วย Google ก่อนลงทะเบียน");
+        return;
+      }
+
+      // ตรวจสอบรูปภาพ
       const imageFile = imageInput.files[0];
 
       if (!imageFile) {
@@ -596,66 +586,100 @@
         return;
       }
 
-      // ตรวจสอบประเภทไฟล์
       if (!allowedTypes.includes(imageFile.type)) {
         alert("กรุณาเลือกไฟล์รูปภาพ JPG, PNG หรือ WEBP เท่านั้น");
         imageInput.value = "";
+        clearImagePreview();
         imageInput.focus();
         return;
       }
 
-      // ตรวจสอบขนาดไฟล์
       if (imageFile.size > MAX_IMAGE_SIZE) {
-        alert("รูปภาพต้องมีขนาดไม่เกิน 5 MB");
+        alert("รูปภาพต้องมีขนาดไม่เกิน 2 MB");
         imageInput.value = "";
+        clearImagePreview();
         imageInput.focus();
         return;
       }
 
-      // อ่านข้อมูลแบบฟอร์ม
-      const data = Object.fromEntries(
-        new FormData(form).entries()
+      const form = e.currentTarget;
+      const submitButton = form.querySelector(
+        'button[type="submit"]'
       );
-      delete data.businessImage;
 
-      const button = form.querySelector(".submit-button");
-      const buttonHTML = button.innerHTML;
-      button.disabled = true;
-      button.textContent = "กำลังส่งข้อมูล...";
+      if (!submitButton) {
+        alert("ไม่พบปุ่มส่งแบบฟอร์ม กรุณารีเฟรชหน้าเว็บ");
+        return;
+      }
+
+      const originalButtonText = submitButton.innerHTML;
 
       try {
-        data.idToken = googleIdToken;
-        data.imageName = imageFile.name;
-        data.imageType = imageFile.type;
-        data.imageData = await fileToBase64(imageFile);
+        submitButton.disabled = true;
+        submitButton.textContent = "กำลังเตรียมข้อมูล...";
 
-        // ใช้ text/plain เพื่อเลี่ยงปัญหา CORS กับ Apps Script
-        const res = await fetch(API_URL, {
+        const data = Object.fromEntries(
+          new FormData(form).entries()
+        );
+
+        const imageData = await fileToDataURL(imageFile);
+
+        const publicationConsent =
+          document.getElementById("publicationConsent");
+
+        // แปลง Data URL ให้เหลือ Base64 ล้วนตามรูปแบบที่ Code.gs ชุดนี้รับ
+        const imageBase64 = String(imageData).split(",")[1];
+        if (!imageBase64) {
+          throw new Error("ไม่สามารถแปลงรูปภาพเป็น Base64 ได้");
+        }
+
+        // ส่งชื่อฟิลด์แบบแบน (flat) ให้ตรงกับ doPost(e) ใน Code.gs ที่ผู้ใช้ส่งมา
+        // Code.gs ชุดนี้ไม่ได้ใช้ action หรือ business object
+        const requestData = {
+          idToken: googleIdToken,
+          name: data.name || "",
+          category: data.category || "",
+          phone: data.phone || "",
+          address: data.address || "",
+          description: data.description || "",
+          map: data.map || "",
+          facebook: data.facebook || "",
+          instagram: data.instagram || "",
+          lineId: data.lineId || "",
+          publicationConsent:
+            publicationConsent && publicationConsent.checked ? "yes" : "no",
+          imageName: imageFile.name,
+          imageType: imageFile.type,
+          imageData: imageBase64
+        };
+
+        submitButton.textContent = "กำลังส่งข้อมูล...";
+
+        // ส่งแบบ text/plain เพื่อลดปัญหา CORS preflight กับ Apps Script
+        // no-cors ทำให้ browser อ่านคำตอบจากเซิร์ฟเวอร์ไม่ได้
+        await fetch(APPS_SCRIPT_URL, {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(data)
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(requestData)
         });
-        const result = await res.json();
-        if (!result.ok) throw new Error(result.message);
 
-        // แสดงข้อมูลสรุป
         document.getElementById("submittedSummary").innerHTML = `
-          <strong>${escapeHTML(data.name)}</strong><br>
-          หมวดหมู่: ${escapeHTML(data.category)}<br>
-          โทรศัพท์: ${escapeHTML(data.phone)}<br>
-          ที่ตั้ง: ${escapeHTML(data.address)}<br>
-          รูปภาพ: ${escapeHTML(imageFile.name)}
+          <strong>${escapeHTML(data.name || "")}</strong><br>
+          หมวดหมู่: ${escapeHTML(data.category || "")}<br>
+          โทรศัพท์: ${escapeHTML(data.phone || "")}<br>
+          ที่ตั้ง: ${escapeHTML(data.address || "")}<br>
+          รูปภาพ: ${escapeHTML(imageFile.name)}<br><br>
+          ส่งคำขอออกจากหน้าเว็บไซต์แล้ว<br>
+          <small>การส่งแบบนี้ยังอ่านผลตอบกลับจาก Apps Script ไม่ได้
+          กรุณาตรวจสอบชีต businesses ใน Google Sheets เพื่อยืนยันว่าบันทึกสำเร็จ</small>
         `;
-
-        document.querySelector("#confirmModal h2").textContent =
-          "ส่งข้อมูลเรียบร้อย";
-        document.querySelector("#confirmModal p").textContent =
-          "ข้อมูลของท่านอยู่ระหว่างรอเจ้าหน้าที่ตรวจสอบและอนุมัติ";
 
         closeModal("registerModal");
         openModal("confirmModal");
 
-        // รีเซ็ตแบบฟอร์ม
         form.reset();
         clearImagePreview();
 
@@ -664,10 +688,14 @@
         updateConsentStatus();
 
       } catch (error) {
-        alert("ส่งข้อมูลไม่สำเร็จ: " + error.message);
+        console.error("Registration error:", error);
+        alert(
+          "เกิดข้อผิดพลาดระหว่างส่งข้อมูล กรุณาลองใหม่อีกครั้ง"
+        );
+
       } finally {
-        button.disabled = false;
-        button.innerHTML = buttonHTML;
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalButtonText;
       }
     });
 
@@ -686,14 +714,21 @@
   menuToggle.addEventListener("click", () => {
     const opened = nav.classList.toggle("open");
 
-    menuToggle.setAttribute("aria-expanded", String(opened));
+    menuToggle.setAttribute(
+      "aria-expanded",
+      String(opened)
+    );
   });
 
 
   nav.querySelectorAll("a").forEach(a => {
     a.addEventListener("click", () => {
       nav.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
+
+      menuToggle.setAttribute(
+        "aria-expanded",
+        "false"
+      );
     });
   });
 
@@ -705,6 +740,7 @@
     "993412771844-dro4ftedh4mem8cn6ch5tk2a5f103tau.apps.googleusercontent.com";
 
   let googleIdToken = null;
+  let googleUserName = "";
 
   const googleLoginSection =
     document.getElementById("googleLoginSection");
@@ -786,18 +822,18 @@
     }
 
     googleIdToken = response.credential;
+    googleUserName = "";
 
     try {
-      // แปลงเป็น UTF-8 เพื่อให้ชื่อภาษาไทยแสดงถูกต้อง
-      const bytes = Uint8Array.from(
+      const payload = JSON.parse(
         atob(
           googleIdToken.split(".")[1]
             .replace(/-/g, "+")
             .replace(/_/g, "/")
-        ),
-        c => c.charCodeAt(0)
+        )
       );
-      const payload = JSON.parse(new TextDecoder().decode(bytes));
+
+      googleUserName = payload.name || payload.email || "";
 
       googleLoginStatus.textContent =
         "เข้าสู่ระบบแล้ว: " + (payload.name || payload.email);
@@ -809,6 +845,7 @@
 
     } catch (error) {
       googleIdToken = null;
+      googleUserName = "";
       googleLoginStatus.textContent =
         "ไม่สามารถอ่านข้อมูลบัญชี Google ได้";
     }
@@ -825,6 +862,7 @@
   function showGoogleLogin() {
     googleDataConsent.checked = false;
     googleIdToken = null;
+    googleUserName = "";
     updateGoogleLoginButton();
 
     googleLoginSection.hidden = false;
@@ -847,6 +885,5 @@
 
   updateConsentStatus();
   render();
-  loadBusinesses();
 
 })();
