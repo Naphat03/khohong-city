@@ -630,12 +630,19 @@ function logout() {
   }
 }
 
+
 window.addEventListener('load', () => {
   google.accounts.id.initialize({
     client_id: CLIENT_ID,
 
+    // เปิดใช้ FedCM สำหรับ Google Login Button
+    use_fedcm_for_button: true,
+
     callback: response => {
+      console.log('Google Login สำเร็จ');
+
       token = response.credential;
+
       load();
     }
   });
@@ -651,6 +658,7 @@ window.addEventListener('load', () => {
     }
   );
 });
+
 </script>
 
 </body>
