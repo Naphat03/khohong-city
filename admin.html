@@ -25,18 +25,42 @@
   button.no{background:#fff;color:#9b2c2c;border-color:#9b2c2c}
   button:disabled{opacity:.5}
   @media(max-width:520px){.row{grid-template-columns:1fr;gap:0}}
+
+  body{min-height:100vh;display:flex;flex-direction:column}
+  header{text-align:center;padding:28px 24px}
+  main{width:100%;max-width:1040px;flex:1}
+  #gate{max-width:420px;margin:8vh auto 24px;padding:36px 28px;text-align:center;background:#fff;border:1px solid #d3dbe2;border-top:4px solid #163e5c;border-radius:8px;box-shadow:0 8px 24px rgba(22,62,92,.1)}
+  #gate[hidden]{display:none}
+  #gate h2{margin:0;padding:0;background:none;border:0;font-size:1.25rem}
+  #gate p{color:#5b6b78;margin:8px 0 24px}
+  #login{display:flex;justify-content:center;min-height:44px}
+  #status{text-align:center}
+  #status:empty{display:none}
+  #list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:20px}
+  article{margin:0;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(22,62,92,.08)}
+  article .row{grid-template-columns:120px 1fr}
+  article>a{align-self:flex-start;margin-bottom:16px}
+  .actions{margin-top:auto;justify-content:stretch}
+  .actions button{flex:1}
+  footer{text-align:center;color:#5b6b78;font-size:.85rem;padding:16px}
+  @media(max-width:520px){article .row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><div>
   <h1>ระบบอนุมัติการลงทะเบียนร้านค้า</h1>
-  <p>KHOHONG SMART CITY เทศบาลเมืองคอหงส์</p>
+  <p>KHOHONG SMART CITY</p>
 </div></header>
 <main>
-<div id="login"></div>
-<p id="status">เข้าสู่ระบบด้วยบัญชีแอดมิน</p>
+<section id="gate">
+  <h2>เข้าสู่ระบบสำหรับเจ้าหน้าที่</h2>
+  <p>ใช้บัญชี Google ที่ได้รับสิทธิ์ผู้ดูแลระบบ</p>
+  <div id="login"></div>
+</section>
+<p id="status"></p>
 <div id="list"></div>
 </main>
+<footer>เทศบาลเมืองคอหงส์</footer>
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbyXQvBa1_SHIvfkH7np5b8GGCyo8YD5M-vgEaTWLnKJQo3AcdKTYZ4mX0AnObV6kNFK/exec';
@@ -70,8 +94,10 @@ async function load() {
     const { shops } = await call({ action: 'adminList' });
     statusText.textContent = shops.length ? `รอตรวจสอบ ${shops.length} ร้าน` : 'ไม่มีร้านที่รอตรวจสอบ';
     shops.forEach(show);
+    document.getElementById('gate').hidden = true;
   } catch (err) {
     statusText.textContent = 'ไม่สำเร็จ: ' + err.message;
+    document.getElementById('gate').hidden = false;
   }
 }
 
