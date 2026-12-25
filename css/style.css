@@ -1977,7 +1977,17 @@ button, a {
   #detailModal .detail-hero .business-image {
     height: 240px;
   }
-
+/* ย่อรายละเอียดบนการ์ดร้านค้า */
+.business-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.7;
+  max-height: calc(1.7em * 3);
+}
   #detailModal .detail-hero h2 {
     font-size: 22px;
   }
