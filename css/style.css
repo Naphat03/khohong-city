@@ -1922,3 +1922,63 @@ button, a {
     font-size: 10px;
   }
 }
+
+/* =================================
+   BUSINESS DETAIL POPUP
+================================= */
+
+/* ขยายหน้าต่าง Popup */
+#detailModal .modal {
+  width: min(760px, calc(100% - 32px));
+  max-width: 760px;
+  padding: 28px;
+  border-radius: 18px;
+}
+
+/* กล่องรูปภาพ */
+#detailModal .detail-hero .business-image {
+  width: 100%;
+  height: 340px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #edf2f4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+/* แสดงรูปเต็มภาพ ไม่ตัดขอบ */
+#detailModal .detail-hero .business-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+/* ชื่อร้าน */
+#detailModal .detail-hero h2 {
+  margin-top: 10px;
+  font-size: 26px;
+}
+
+/* ข้อมูลรายละเอียด */
+#detailModal .detail-rows {
+  margin-top: 20px;
+}
+
+/* รองรับมือถือ */
+@media (max-width: 600px) {
+  #detailModal .modal {
+    padding: 18px;
+  }
+
+  #detailModal .detail-hero .business-image {
+    height: 240px;
+  }
+
+  #detailModal .detail-hero h2 {
+    font-size: 22px;
+  }
+}
