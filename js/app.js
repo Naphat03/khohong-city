@@ -200,64 +200,49 @@
 
     if (!b) return;
 
-    document.getElementById("detailContent").innerHTML = `
-      
-
-<div class="detail-hero">
-  <div class="business-image ${b.kind}">
-    ${b.image
-      ? `<img
-          src="${escapeHTML(b.image)}"
-          alt="${escapeHTML(b.name)}"
-          referrerpolicy="no-referrer"
-        >`
-      : `<span class="image-symbol">${b.symbol}</span>`
-    }
+    
+document.getElementById("detailContent").innerHTML = `
+  <div class="detail-hero">
+    <div class="business-image ${b.kind}">
+      ${b.image
+        ? `<img
+            src="${escapeHTML(b.image)}"
+            alt="${escapeHTML(b.name)}"
+            referrerpolicy="no-referrer"
+          >`
+        : `<span class="image-symbol">${b.symbol}</span>`
+      }
+    </div>
   </div>
 
-  <span class="business-category">
-    ${escapeHTML(b.category)}
-  </span>
+  <div class="detail-info">
+    <span class="business-category">
+      ${escapeHTML(b.category)}
+    </span>
 
-  <h2 id="detailTitle">${escapeHTML(b.name)}</h2>
+    <h2 id="detailTitle">${escapeHTML(b.name)}</h2>
 
-  <p class="modal-intro">
-    ${escapeHTML(b.description)}
-  </p>
-</div>
-
-
-
-        <span class="business-category">
-          ${escapeHTML(b.category)}
-        </span>
-
-        <h2 id="detailTitle">${escapeHTML(b.name)}</h2>
-
-        <p class="modal-intro">
-          ${escapeHTML(b.description)}
-        </p>
+    <div class="detail-rows">
+      <div class="detail-row">
+        <span>หมวดหมู่</span>
+        <span>${escapeHTML(b.category)}</span>
       </div>
 
-      <div class="detail-rows">
-        <div class="detail-row">
-          <span>หมวดหมู่</span>
-          <span>${escapeHTML(b.category)}</span>
-        </div>
-
-        <div class="detail-row">
-          <span>ที่ตั้ง</span>
-          <span>${escapeHTML(b.address)}</span>
-        </div>
-
-        <div class="detail-row">
-          <span>โทรศัพท์</span>
-          <span>${escapeHTML(b.phone)}</span>
-        </div>
+      <div class="detail-row">
+        <span>ที่ตั้ง</span>
+        <span>${escapeHTML(b.address)}</span>
       </div>
 
-      
-    `;
+      <div class="detail-row">
+        <span>โทรศัพท์</span>
+        <span>${escapeHTML(b.phone)}</span>
+      </div>
+    </div>
+  </div>
+`;
+
+openModal("detailModal");
+
 
     openModal("detailModal");
   });
