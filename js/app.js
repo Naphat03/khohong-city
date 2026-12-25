@@ -53,7 +53,7 @@
 
           <h3>${escapeHTML(b.name)}</h3>
 
-          <p>${escapeHTML(b.description)}</p>
+          <p class="business-summary">${escapeHTML(b.description)}</p>
 
           <div class="business-meta">
             <span>⌖ ${escapeHTML(b.address)}</span>
