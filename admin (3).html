@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>อนุมัติร้านค้า | KHOHONG SMART CITY</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  body{font-family:'Noto Sans Thai',sans-serif;margin:0 auto;max-width:760px;padding:24px;color:#163e5c;background:#f6f7f8}
+  article{background:#fff;border:1px solid #dde3e8;border-radius:8px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+  h2{margin:0 0 8px;font-size:1.15rem}
+  p{margin:4px 0}
+  button{font:inherit;padding:8px 20px;margin:10px 8px 0 0;border:1px solid #163e5c;border-radius:6px;background:#163e5c;color:#fff;cursor:pointer}
+  button.no{background:#fff;color:#a33;border-color:#a33}
+  button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<h1>อนุมัติร้านค้า</h1>
+<div id="login"></div>
+<p id="status">เข้าสู่ระบบด้วยบัญชีแอดมิน</p>
+<div id="list"></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyXQvBa1_SHIvfkH7np5b8GGCyo8YD5M-vgEaTWLnKJQo3AcdKTYZ4mX0AnObV6kNFK/exec';
+const CLIENT_ID = '993412771844-dro4ftedh4mem8cn6ch5tk2a5f103tau.apps.googleusercontent.com';
+let token = '';
+const statusText = document.getElementById('status');
+const list = document.getElementById('list');
+
+async function call(data) {
+  const res = await fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ ...data, idToken: token })
+  });
+  const result = await res.json();
+  if (!result.ok) throw new Error(result.message);
+  return result;
+}
+
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+
+async function load() {
+  statusText.textContent = 'กำลังโหลด...';
+  list.textContent = '';
+  try {
+    const { shops } = await call({ action: 'adminList' });
+    statusText.textContent = shops.length ? `รอตรวจสอบ ${shops.length} ร้าน` : 'ไม่มีร้านที่รอตรวจสอบ';
+    shops.forEach(show);
+  } catch (err) {
+    statusText.textContent = 'ไม่สำเร็จ: ' + err.message;
+  }
+}
+
+function show(shop) {
+  const box = add(list, 'article', '');
+  add(box, 'h2', shop.name);
+  [['หมวดหมู่', shop.category], ['โทรศัพท์', shop.phone], ['ที่อยู่', shop.address],
+   ['รายละเอียด', shop.description], ['Google Maps', shop.map], ['Facebook', shop.facebook],
+   ['Instagram', shop.instagram], ['LINE ID', shop.lineId], ['ยินยอมเผยแพร่', shop.consent],
+   ['ผู้ส่ง', shop.email]]
+    .forEach(([label, value]) => value && add(box, 'p', `${label}: ${value}`));
+
+  const link = add(box, 'a', 'ดูรูปร้าน');
+  link.href = 'https://drive.google.com/file/d/' + encodeURIComponent(shop.fileId) + '/view';
+  link.target = '_blank';
+  link.rel = 'noopener';
+  add(box, 'br', '');
+
+  const yes = add(box, 'button', 'อนุมัติ');
+  const no = add(box, 'button', 'ไม่อนุมัติ');
+  no.className = 'no';
+
+  async function set(value) {
+    if (!confirm(`${value} "${shop.name}" ใช่ไหม`)) return;
+    yes.disabled = no.disabled = true;
+    try {
+      await call({ action: 'adminSet', fileId: shop.fileId, status: value });
+      await load();
+    } catch (err) {
+      alert('ไม่สำเร็จ: ' + err.message);
+      yes.disabled = no.disabled = false;
+    }
+  }
+  yes.onclick = () => set('อนุมัติ');
+  no.onclick = () => set('ไม่อนุมัติ');
+}
+
+window.addEventListener('load', () => {
+  google.accounts.id.initialize({
+    client_id: CLIENT_ID,
+    callback: r => { token = r.credential; load(); }
+  });
+  google.accounts.id.renderButton(document.getElementById('login'), { size: 'large' });
+});
+</script>
+</body>
+</html>
