@@ -657,14 +657,18 @@ function clearImagePreview() {
 
         // ส่งแบบ text/plain เพื่อลดปัญหา CORS preflight กับ Apps Script
         // no-cors ทำให้ browser อ่านคำตอบจากเซิร์ฟเวอร์ไม่ได้
-        await fetch(APPS_SCRIPT_URL, {
+                const response = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors",
           headers: {
             "Content-Type": "text/plain;charset=utf-8"
           },
           body: JSON.stringify(requestData)
         });
+
+        const result = await response.json();
+        if (!result.ok) {
+          throw new Error(result.message || "บันทึกไม่สำเร็จ");
+        }
 
         document.getElementById("submittedSummary").innerHTML = `
           <strong>${escapeHTML(data.name || "")}</strong><br>
@@ -689,9 +693,7 @@ function clearImagePreview() {
 
       } catch (error) {
         console.error("Registration error:", error);
-        alert(
-          "เกิดข้อผิดพลาดระหว่างส่งข้อมูล กรุณาลองใหม่อีกครั้ง"
-        );
+                alert("ส่งไม่สำเร็จ: " + error.message);
 
       } finally {
         submitButton.disabled = false;
