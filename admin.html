@@ -350,76 +350,40 @@ let currentTab = 'ทั้งหมด';
 const statusText = document.getElementById('status');
 const list = document.getElementById('list');
 
+
 async function call(data) {
-  const res = await fetch(API, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'text/plain;charset=utf-8'
-    },
-    body: JSON.stringify({
-      ...data,
-      idToken: token
-    })
-  });
-
-  const result = await res.json();
-
-  if (!result.ok) {
-    throw new Error(result.message || 'เกิดข้อผิดพลาด');
-  }
-
-  return result;
-}
-
-function add(parent, tag, text) {
-  const el = document.createElement(tag);
-  el.textContent = text || '';
-  parent.appendChild(el);
-  return el;
-}
-
-function statusClass(status) {
-  if (status === 'อนุมัติ') return 'status-approved';
-  if (status === 'รอตรวจสอบ') return 'status-pending';
-  if (status === 'ไม่อนุมัติ') return 'status-rejected';
-  if (status === 'ระงับการเผยแพร่') return 'status-suspended';
-  return '';
-}
-
-async function load() {
-  if (!token) return;
-
-  statusText.textContent = 'กำลังโหลดข้อมูล...';
-  list.textContent = '';
+  console.log('กำลังส่งคำสั่งไป Apps Script:', data.action);
 
   try {
-    const result = await call({ action: 'adminList' });
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify({
+        ...data,
+        idToken: token
+      })
+    });
 
-    shops = result.shops || [];
+    console.log('HTTP Status:', res.status);
 
-    document.getElementById('gate').hidden = true;
-    document.getElementById('dashboard').hidden = false;
+    const result = await res.json();
 
-    document.getElementById('accountName').textContent =
-      'เข้าสู่ระบบเจ้าหน้าที่แล้ว';
+    console.log('ผลลัพธ์จาก Apps Script:', result);
 
-    updateCounts();
-    render();
+    if (!result.ok) {
+      throw new Error(result.message || 'เกิดข้อผิดพลาด');
+    }
 
-    statusText.textContent =
-      'โหลดข้อมูลร้านค้าสำเร็จ ' + shops.length + ' ร้าน';
+    return result;
 
   } catch (err) {
-    statusText.textContent = 'ไม่สำเร็จ: ' + err.message;
-
-    if (err.message.includes('ไม่มีสิทธิ์')) {
-      alert('บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ กรุณาใช้บัญชีที่ได้รับอนุญาต');
-      logout();
-    } else {
-      document.getElementById('gate').hidden = false;
-    }
+    console.error('API ERROR:', err);
+    throw err;
   }
 }
+
 
 function updateCounts() {
   const count = status =>
