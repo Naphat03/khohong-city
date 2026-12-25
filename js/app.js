@@ -4,14 +4,7 @@
   // SAMPLE BUSINESS DATA
   // ========================================
 
-  const businesses = [
-    {id:1,name:"ครัวคอหงส์",category:"ร้านอาหาร",description:"อาหารจานเดียวและอาหารไทย รสชาติจัดจ้านแบบท้องถิ่น",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-000",kind:"food",symbol:"♨"},
-    {id:2,name:"บ้านกาแฟ",category:"คาเฟ่",description:"กาแฟ เครื่องดื่ม และเบเกอรี่ บรรยากาศสบาย ๆ",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-001",kind:"cafe",symbol:"☕"},
-    {id:3,name:"คอหงส์มาร์ท",category:"ร้านค้า",description:"ร้านค้าปลีกสินค้าอุปโภคบริโภคสำหรับชุมชน",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-002",kind:"shop",symbol:"▣"},
-    {id:4,name:"ช่างชุมชน",category:"บริการ",description:"บริการซ่อมแซมและดูแลอุปกรณ์ภายในบ้าน",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-003",kind:"service",symbol:"⚙"},
-    {id:5,name:"สุขใจคลินิก",category:"สุขภาพ",description:"ตัวอย่างข้อมูลสถานบริการด้านสุขภาพ",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-004",kind:"health",symbol:"＋"},
-    {id:6,name:"อบอุ่นเบเกอรี่",category:"คาเฟ่",description:"ขนมอบและเบเกอรี่ทำสดใหม่ในแต่ละวัน",address:"ตัวอย่างพื้นที่ตำบลคอหงส์",phone:"ตัวอย่าง 074-000-005",kind:"bakery",symbol:"♧"}
-  ];
+  let businesses = [];
 
   let activeCategory = "all";
   let searchTerm = "";
@@ -48,8 +41,9 @@
     return `
       <article class="business-card">
         <div class="business-image ${b.kind}">
-          <span class="image-symbol">${b.symbol}</span>
-          <span class="image-label">KHOHONG CITY · SAMPLE</span>
+                    ${b.image
+            ? `<img src="${escapeHTML(b.image)}" alt="${escapeHTML(b.name)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover">`
+            : `<span class="image-symbol">${b.symbol}</span>`}
         </div>
 
         <div class="business-body">
@@ -92,7 +86,7 @@
     grid.innerHTML = list.map(card).join("");
 
     resultText.textContent =
-      `พบ ${list.length} รายการ (ข้อมูลตัวอย่าง)`;
+      `พบ ${list.length} รายการ`;
 
     emptyState.hidden = list.length !== 0;
     grid.hidden = list.length === 0;
@@ -240,9 +234,7 @@
         </div>
       </div>
 
-      <p class="form-note">
-        ข้อมูลร้านค้านี้เป็นข้อมูลตัวอย่างสำหรับทดสอบหน้ารายละเอียดเท่านั้น
-      </p>
+      
     `;
 
     openModal("detailModal");
@@ -881,11 +873,33 @@ function clearImagePreview() {
   document.getElementById("openRegisterBottom")
     .addEventListener("click", showGoogleLogin);
 
+
+    async function loadBusinesses() {
+    const styles = {
+      "ร้านอาหาร": ["food", "♨"], "คาเฟ่": ["cafe", "☕"], "ร้านค้า": ["shop", "▣"],
+      "บริการ": ["service", "⚙"], "สุขภาพ": ["health", "＋"]
+    };
+    resultText.textContent = "กำลังโหลดข้อมูลร้านค้า...";
+
+    try {
+      const res = await fetch(APPS_SCRIPT_URL + "?action=list");
+      const list = await res.json();
+      businesses = list.map(b => {
+        const [kind, symbol] = styles[b.category] || ["shop", "▣"];
+        return { ...b, kind, symbol };
+      });
+      document.getElementById("businessCount").textContent = businesses.length;
+      render();
+    } catch (error) {
+      console.error(error);
+      resultText.textContent = "โหลดข้อมูลร้านค้าไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ";
+    }
+  }
   // ========================================
   // INITIAL RENDER
   // ========================================
 
   updateConsentStatus();
-  render();
+    loadBusinesses();
 
 })();
