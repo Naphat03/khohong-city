@@ -1992,3 +1992,15 @@ button, a {
     font-size: 22px;
   }
 }
+/* หน้าต่างรายละเอียดร้านค้า */
+#detailModal .modal {
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.detail-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
