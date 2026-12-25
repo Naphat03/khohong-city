@@ -385,6 +385,52 @@ async function call(data) {
 }
 
 
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text || '';
+  parent.appendChild(el);
+  return el;
+}
+
+function statusClass(status) {
+  if (status === 'อนุมัติ') return 'status-approved';
+  if (status === 'รอตรวจสอบ') return 'status-pending';
+  if (status === 'ไม่อนุมัติ') return 'status-rejected';
+  if (status === 'ระงับการเผยแพร่') return 'status-suspended';
+  return '';
+}
+
+async function load() {
+  if (!token) return;
+
+  statusText.textContent = 'กำลังโหลดข้อมูล...';
+  list.textContent = '';
+
+  try {
+    const result = await call({ action: 'adminList' });
+
+    shops = result.shops || [];
+
+    document.getElementById('gate').hidden = true;
+    document.getElementById('dashboard').hidden = false;
+
+    updateCounts();
+    render();
+
+    statusText.textContent =
+      'โหลดข้อมูลร้านค้าสำเร็จ ' + shops.length + ' ร้าน';
+
+  } catch (err) {
+    console.error('โหลดข้อมูลไม่สำเร็จ:', err);
+    statusText.textContent = 'ไม่สำเร็จ: ' + err.message;
+
+    if (err.message.includes('ไม่มีสิทธิ์')) {
+      alert('บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ');
+      logout();
+    }
+  }
+}
+
 function updateCounts() {
   const count = status =>
     shops.filter(shop => status === 'ทั้งหมด' || shop.status === status).length;
@@ -595,17 +641,14 @@ function logout() {
 }
 
 
+
 window.addEventListener('load', () => {
   google.accounts.id.initialize({
     client_id: CLIENT_ID,
-
-    // เปิดใช้ FedCM สำหรับ Google Login Button
     use_fedcm_for_button: true,
 
-   
     callback: response => {
       console.log('Google Login สำเร็จ');
-      console.log('ได้รับ credential:', !!response.credential);
 
       if (!response.credential) {
         statusText.textContent = 'ไม่สามารถรับข้อมูลจาก Google ได้';
@@ -613,16 +656,13 @@ window.addEventListener('load', () => {
       }
 
       token = response.credential;
-      statusText.textContent =
-        'เข้าสู่ระบบ Google สำเร็จ กำลังตรวจสอบสิทธิ์...';
-
+      statusText.textContent = 'กำลังตรวจสอบสิทธิ์...';
       load();
     },
 
     error_callback: error => {
       console.error('Google Login Error:', error);
-      statusText.textContent =
-        'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+      statusText.textContent = 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่';
     }
   });
 
@@ -637,10 +677,6 @@ window.addEventListener('load', () => {
     }
   );
 });
-
-
 </script>
-
 </body>
 </html>
-
