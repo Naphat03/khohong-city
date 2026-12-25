@@ -5,21 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>อนุมัติร้านค้า | KHOHONG SMART CITY</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap">
 <style>
-  body{font-family:'Noto Sans Thai',sans-serif;margin:0 auto;max-width:760px;padding:24px;color:#163e5c;background:#f6f7f8}
-  article{background:#fff;border:1px solid #dde3e8;border-radius:8px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
-  h2{margin:0 0 8px;font-size:1.15rem}
-  p{margin:4px 0}
-  button{font:inherit;padding:8px 20px;margin:10px 8px 0 0;border:1px solid #163e5c;border-radius:6px;background:#163e5c;color:#fff;cursor:pointer}
-  button.no{background:#fff;color:#a33;border-color:#a33}
+  *{box-sizing:border-box}
+  body{font-family:'Noto Sans Thai',sans-serif;margin:0;color:#1d2b36;background:#eef1f4;line-height:1.6}
+  header{background:#163e5c;color:#fff;border-bottom:4px solid #b8954a;padding:20px 24px}
+  header div,main{max-width:880px;margin:0 auto}
+  h1{margin:0;font-size:1.5rem}
+  header p{margin:2px 0 0;color:#d5e0e8}
+  main{padding:24px}
+  #status{font-weight:600;font-size:1.1rem;border-bottom:1px solid #c9d2da;padding-bottom:10px}
+  article{background:#fff;border:1px solid #d3dbe2;border-radius:4px;margin:16px 0;padding:0 20px 20px;overflow-wrap:anywhere}
+  h2{margin:0 -20px 8px;padding:12px 20px;font-size:1.1rem;color:#163e5c;background:#f6f8fa;border-bottom:1px solid #d3dbe2}
+  .row{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:6px 0;border-bottom:1px solid #edf0f3}
+  .row span:first-child{color:#5b6b78}
+  a{display:inline-block;margin-top:12px;color:#1a5a8a}
+  .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+  button{font:inherit;font-weight:600;min-width:120px;padding:8px 20px;border:1px solid #163e5c;border-radius:4px;background:#163e5c;color:#fff;cursor:pointer}
+  button.no{background:#fff;color:#9b2c2c;border-color:#9b2c2c}
   button:disabled{opacity:.5}
+  @media(max-width:520px){.row{grid-template-columns:1fr;gap:0}}
 </style>
 </head>
 <body>
-<h1>อนุมัติร้านค้า</h1>
+<header><div>
+  <h1>ระบบอนุมัติการลงทะเบียนร้านค้า</h1>
+  <p>KHOHONG SMART CITY เทศบาลเมืองคอหงส์</p>
+</div></header>
+<main>
 <div id="login"></div>
 <p id="status">เข้าสู่ระบบด้วยบัญชีแอดมิน</p>
 <div id="list"></div>
+</main>
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbyXQvBa1_SHIvfkH7np5b8GGCyo8YD5M-vgEaTWLnKJQo3AcdKTYZ4mX0AnObV6kNFK/exec';
@@ -65,16 +82,23 @@ function show(shop) {
    ['รายละเอียด', shop.description], ['Google Maps', shop.map], ['Facebook', shop.facebook],
    ['Instagram', shop.instagram], ['LINE ID', shop.lineId], ['ยินยอมเผยแพร่', shop.consent],
    ['ผู้ส่ง', shop.email]]
-    .forEach(([label, value]) => value && add(box, 'p', `${label}: ${value}`));
+    .forEach(([label, value]) => {
+      if (!value) return;
+      const row = add(box, 'div', '');
+      row.className = 'row';
+      add(row, 'span', label);
+      add(row, 'span', label === 'ยินยอมเผยแพร่' ? (value === 'yes' ? 'ยินยอม' : 'ไม่ยินยอม') : value);
+    });
 
   const link = add(box, 'a', 'ดูรูปร้าน');
   link.href = 'https://drive.google.com/file/d/' + encodeURIComponent(shop.fileId) + '/view';
   link.target = '_blank';
   link.rel = 'noopener';
-  add(box, 'br', '');
 
-  const yes = add(box, 'button', 'อนุมัติ');
-  const no = add(box, 'button', 'ไม่อนุมัติ');
+  const actions = add(box, 'div', '');
+  actions.className = 'actions';
+  const no = add(actions, 'button', 'ไม่อนุมัติ');
+  const yes = add(actions, 'button', 'อนุมัติ');
   no.className = 'no';
 
   async function set(value) {
