@@ -602,31 +602,45 @@ window.addEventListener('load', () => {
     // เปิดใช้ FedCM สำหรับ Google Login Button
     use_fedcm_for_button: true,
 
+   
     callback: response => {
-  console.log('Google Login สำเร็จ');
-  console.log('ได้รับ credential:', !!response.credential);
+      console.log('Google Login สำเร็จ');
+      console.log('ได้รับ credential:', !!response.credential);
 
-  if (!response.credential) {
-    statusText.textContent = 'ไม่สามารถรับข้อมูลจาก Google ได้';
-    return;
-  }
+      if (!response.credential) {
+        statusText.textContent = 'ไม่สามารถรับข้อมูลจาก Google ได้';
+        return;
+      }
 
-  token = response.credential;
-  statusText.textContent = 'เข้าสู่ระบบ Google สำเร็จ กำลังตรวจสอบสิทธิ์...';
+      token = response.credential;
+      statusText.textContent =
+        'เข้าสู่ระบบ Google สำเร็จ กำลังตรวจสอบสิทธิ์...';
 
-  load();
-},
+      load();
+    },
 
-error_callback: error => {
-  console.error('Google Login Error:', error);
-  statusText.textContent =
-    'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
-}
+    error_callback: error => {
+      console.error('Google Login Error:', error);
+      statusText.textContent =
+        'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+    }
+  });
+
+  google.accounts.id.renderButton(
+    document.getElementById('login'),
+    {
+      size: 'large',
+      theme: 'outline',
+      shape: 'rectangular',
+      text: 'signin_with',
+      locale: 'th'
+    }
   );
 });
+
 
 </script>
 
 </body>
 </html>
-```
+
