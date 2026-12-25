@@ -392,24 +392,54 @@ function add(parent, tag, text) {
   return el;
 }
 
+function normalizeStatus(status) {
+  const value = String(status || '')
+    .replace(/^'+/, '')
+    .trim();
+
+  const allowed = [
+    'รอตรวจสอบ',
+    'อนุมัติ',
+    'ไม่อนุมัติ',
+    'ระงับการเผยแพร่'
+  ];
+
+  return value;
+}
+
 function statusClass(status) {
+  status = normalizeStatus(status);
+
   if (status === 'อนุมัติ') return 'status-approved';
   if (status === 'รอตรวจสอบ') return 'status-pending';
   if (status === 'ไม่อนุมัติ') return 'status-rejected';
   if (status === 'ระงับการเผยแพร่') return 'status-suspended';
+
   return '';
 }
 
 async function load() {
   if (!token) return;
 
-  statusText.textContent = 'กำลังโหลดข้อมูล...';
+  statusText.textContent = 'กำลังโหลดข้อมูลร้านค้า...';
   list.textContent = '';
 
   try {
-    const result = await call({ action: 'adminList' });
+    const result = await call({
+      action: 'adminList'
+    });
 
-    shops = result.shops || [];
+    shops = (result.shops || []).map(shop => ({
+      ...shop,
+      status: normalizeStatus(shop.status)
+    }));
+
+    console.table(
+      shops.map(shop => ({
+        name: shop.name,
+        status: shop.status
+      }))
+    );
 
     document.getElementById('gate').hidden = true;
     document.getElementById('dashboard').hidden = false;
@@ -418,16 +448,16 @@ async function load() {
     render();
 
     statusText.textContent =
-      'โหลดข้อมูลร้านค้าสำเร็จ ' + shops.length + ' ร้าน';
+      'โหลดข้อมูลสำเร็จ ' + shops.length + ' ร้าน';
 
   } catch (err) {
     console.error('โหลดข้อมูลไม่สำเร็จ:', err);
-    statusText.textContent = 'ไม่สำเร็จ: ' + err.message;
 
-    if (err.message.includes('ไม่มีสิทธิ์')) {
-      alert('บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ');
-      logout();
-    }
+    statusText.textContent =
+      'ไม่สำเร็จ: ' + err.message;
+
+    document.getElementById('gate').hidden = false;
+    document.getElementById('dashboard').hidden = true;
   }
 }
 
@@ -641,39 +671,6 @@ function logout() {
 }
 
 
-
-async function load() {
-  if (!token) return;
-
-  statusText.textContent = 'กำลังโหลดข้อมูลร้านค้า...';
-  list.textContent = '';
-
-  try {
-    const result = await call({
-      action: 'adminList'
-    });
-
-    shops = result.shops || [];
-
-    document.getElementById('gate').hidden = true;
-    document.getElementById('dashboard').hidden = false;
-
-    updateCounts();
-    render();
-
-    statusText.textContent =
-      'โหลดข้อมูลสำเร็จ ' + shops.length + ' ร้าน';
-
-  } catch (err) {
-    console.error('โหลดข้อมูลไม่สำเร็จ:', err);
-
-    statusText.textContent =
-      'ไม่สำเร็จ: ' + err.message;
-
-    document.getElementById('gate').hidden = false;
-    document.getElementById('dashboard').hidden = true;
-  }
-}
 
 window.addEventListener('load', () => {
   google.accounts.id.initialize({
