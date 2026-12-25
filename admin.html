@@ -639,23 +639,25 @@ window.addEventListener('load', () => {
     use_fedcm_for_button: true,
 
     callback: response => {
-      console.log('Google Login สำเร็จ');
+  console.log('Google Login สำเร็จ');
+  console.log('ได้รับ credential:', !!response.credential);
 
-      token = response.credential;
+  if (!response.credential) {
+    statusText.textContent = 'ไม่สามารถรับข้อมูลจาก Google ได้';
+    return;
+  }
 
-      load();
-    }
-  });
+  token = response.credential;
+  statusText.textContent = 'เข้าสู่ระบบ Google สำเร็จ กำลังตรวจสอบสิทธิ์...';
 
-  google.accounts.id.renderButton(
-    document.getElementById('login'),
-    {
-      size: 'large',
-      theme: 'outline',
-      shape: 'rectangular',
-      text: 'signin_with',
-      locale: 'th'
-    }
+  load();
+},
+
+error_callback: error => {
+  console.error('Google Login Error:', error);
+  statusText.textContent =
+    'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+}
   );
 });
 
