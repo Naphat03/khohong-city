@@ -202,6 +202,7 @@
 
     document.getElementById("detailContent").innerHTML = `
       
+
 <div class="detail-hero">
   <div class="business-image ${b.kind}">
     ${b.image
@@ -209,11 +210,22 @@
           src="${escapeHTML(b.image)}"
           alt="${escapeHTML(b.name)}"
           referrerpolicy="no-referrer"
-          style="width:100%;height:100%;object-fit:cover;display:block;"
         >`
       : `<span class="image-symbol">${b.symbol}</span>`
     }
   </div>
+
+  <span class="business-category">
+    ${escapeHTML(b.category)}
+  </span>
+
+  <h2 id="detailTitle">${escapeHTML(b.name)}</h2>
+
+  <p class="modal-intro">
+    ${escapeHTML(b.description)}
+  </p>
+</div>
+
 
 
         <span class="business-category">
