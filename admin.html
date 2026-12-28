@@ -322,7 +322,7 @@ footer{
 
 <header>
   <a class="back-home" href="index.html" aria-label="กลับไปยังหน้าหลักเว็บไซต์">
-    <span aria-hidden="true">←</span> กลับหน้าหลัก
+    <span aria-hidden="true"></span> กลับหน้าหลัก
   </a>
   <h1>ระบบจัดการข้อมูลร้านค้า</h1>
   <p>KHOHONG SMART CITY</p>
@@ -522,10 +522,11 @@ async function load() {
     });
 
     shops = (result.shops || []).map(shop => ({
-      ...shop,
-      status: normalizeStatus(shop.status)
-      showSignedInAccount(token);
-    }));
+  ...shop,
+  status: normalizeStatus(shop.status)
+}));
+
+showSignedInAccount(token);
 
     console.table(
       shops.map(shop => ({
