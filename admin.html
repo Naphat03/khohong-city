@@ -419,10 +419,10 @@ async function call(data) {
     return result;
 
   } catch (err) {
-  console.error('API ERROR:', err);
-  throw err;
+    console.error('API ERROR:', err);
+    throw err;
+  }
 }
-
 
 function add(parent, tag, text) {
   const el = document.createElement(tag);
