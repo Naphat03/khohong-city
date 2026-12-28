@@ -66,14 +66,15 @@ function socialUrl(value, platform) {
 
 
 
+
 function socialAnchor(value, platform, label) {
   const url = socialUrl(value, platform);
   if (!url) return "";
 
   const icons = {
-    facebook: "f",
-    instagram: "◎",
-    line: "LINE"
+    facebook: "images/icons/Facebook_Logo.png",
+    instagram: "images/icons/Instagram_icon.png",
+    line: "images/icons/LINE_New_App_Icon.png"
   };
 
   return `
@@ -83,10 +84,11 @@ function socialAnchor(value, platform, label) {
        rel="noopener noreferrer"
        aria-label="${label}"
        title="${label}">
-      <span>${icons[platform]}</span>
+      <img src="${icons[platform]}" alt="${label}">
     </a>
   `;
 }
+
 
 
 
