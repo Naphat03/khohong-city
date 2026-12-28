@@ -2289,3 +2289,6 @@ button, a {
 .nav-admin:hover {
   color: #b8954a;
 }
+.nav-admin {
+  margin-left: 12px;
+}
