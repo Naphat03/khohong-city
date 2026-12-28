@@ -37,28 +37,26 @@
 // SOCIAL LINK HELPERS
 // ========================================
 
+
 function socialUrl(value, platform) {
   const raw = String(value || "").trim();
   if (!raw) return "";
 
+  // ถ้าเป็น URL อยู่แล้ว ให้ใช้ URL เดิม
   if (/^https?:\/\//i.test(raw)) return raw;
 
-  if (/^(www\.)?(facebook|instagram|line)\.com\//i.test(raw)) {
-    return "https://" + raw.replace(/^www\./i, "");
-  }
-
-  const clean = raw.replace(/^@/, "");
+  const clean = raw;
 
   if (platform === "facebook") {
-    return "https://www.facebook.com/" + encodeURIComponent(clean);
+    return "https://www.facebook.com/" + clean;
   }
 
   if (platform === "instagram") {
-    return "https://www.instagram.com/" + encodeURIComponent(clean);
+    return "https://www.instagram.com/" + clean;
   }
 
   if (platform === "line") {
-    return "https://line.me/R/ti/p/~" + encodeURIComponent(clean);
+    return "https://line.me/R/ti/p/~" + clean;
   }
 
   return "";
