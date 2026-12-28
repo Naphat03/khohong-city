@@ -64,19 +64,29 @@ function socialUrl(value, platform) {
   return "";
 }
 
+
 function socialAnchor(value, platform, label) {
   const url = socialUrl(value, platform);
   if (!url) return "";
+
+  const icons = {
+    facebook: "f",
+    instagram: "◎",
+    line: "LINE"
+  };
 
   return `
     <a class="social-chip ${platform}"
        href="${escapeHTML(url)}"
        target="_blank"
-       rel="noopener noreferrer">
-      ${label}
+       rel="noopener noreferrer"
+       aria-label="${label}"
+       title="${label}">
+      <span>${icons[platform]}</span>
     </a>
   `;
 }
+
 
 
 // ========================================
