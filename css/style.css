@@ -2004,3 +2004,72 @@ button, a {
   overflow-wrap: anywhere;
   line-height: 1.8;
 }
+
+
+/* รายละเอียดสั้นบนการ์ด */
+.business-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.7;
+  max-height: calc(1.7em * 3);
+  overflow-wrap: anywhere;
+}
+
+/* ช่องทางติดต่อ */
+.business-contact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.business-socials,
+.detail-socials {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.phone-chip {
+  font-size: 10px;
+  color: #52616d;
+  text-decoration: none;
+}
+
+.social-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 27px;
+  height: 27px;
+  padding: 0 8px;
+  border-radius: 20px;
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 700;
+  background: #edf3f6;
+}
+
+.social-chip.facebook {
+  color: #1877f2;
+  background: #eaf0fb;
+}
+
+.social-chip.instagram {
+  color: #c13584;
+  background: #f8edf4;
+}
+
+.social-chip.line {
+  color: #06c755;
+  background: #eaf7ed;
+}
+
+.business-address {
+  max-width: 68%;
+  overflow-wrap: anywhere;
+}
