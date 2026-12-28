@@ -34,6 +34,27 @@ header{
 header h1{margin:0;font-size:1.5rem}
 header p{margin:3px 0 0;color:#d5e0e8}
 
+.back-home{
+  position:absolute;
+  left:24px;
+  top:50%;
+  transform:translateY(-50%);
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 13px;
+  border:1px solid rgba(255,255,255,.8);
+  border-radius:6px;
+  background:rgba(255,255,255,.08);
+  color:#fff;
+  text-decoration:none;
+  font-size:.88rem;
+  font-weight:600;
+  white-space:nowrap;
+  transition:background .2s ease;
+}
+.back-home:hover{background:rgba(255,255,255,.18)}
+
 main{
   width:100%;
   max-width:1100px;
@@ -267,7 +288,8 @@ footer{
 
 @media(max-width:700px){
   header{padding:20px 14px 68px}
-  .header-account{top:auto;right:12px;bottom:10px;transform:none;max-width:calc(100% - 24px);width:calc(100% - 24px);justify-content:flex-end}
+  .back-home{top:auto;left:12px;bottom:10px;transform:none;padding:6px 10px;font-size:.8rem}
+  .header-account{top:auto;right:12px;bottom:10px;transform:none;max-width:calc(100% - 150px);width:auto;justify-content:flex-end}
 }
 
 @media(max-width:520px){
@@ -299,6 +321,9 @@ footer{
 <body>
 
 <header>
+  <a class="back-home" href="index.html" aria-label="กลับไปยังหน้าหลักเว็บไซต์">
+    <span aria-hidden="true">←</span> กลับหน้าหลัก
+  </a>
   <h1>ระบบจัดการข้อมูลร้านค้า</h1>
   <p>KHOHONG SMART CITY</p>
   <div id="headerAccount" class="header-account" hidden>
@@ -497,11 +522,10 @@ async function load() {
     });
 
     shops = (result.shops || []).map(shop => ({
-  ...shop,
-  status: normalizeStatus(shop.status)
-}));
-
-showSignedInAccount(token);
+      ...shop,
+      status: normalizeStatus(shop.status)
+      showSignedInAccount(token);
+    }));
 
     console.table(
       shops.map(shop => ({
@@ -521,8 +545,7 @@ showSignedInAccount(token);
 
 document.getElementById('gate').hidden = false;
 document.getElementById('dashboard').hidden = true;
-document.getElementById('headerAccount').hidden = true;
-    
+
 const errorBox = document.getElementById('loginError');
 
 if (err.message.includes('ไม่มีสิทธิ์')) {
