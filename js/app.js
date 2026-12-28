@@ -33,24 +33,50 @@
     businesses.length;
 
 
+// แปลงข้อมูลโซเชียลให้เป็นลิงก์
 function socialUrl(value, platform) {
   const raw = String(value || "").trim();
   if (!raw) return "";
 
+  // ถ้าเป็น URL อยู่แล้ว ใช้ลิงก์เดิม
   if (/^https?:\/\//i.test(raw)) return raw;
+
+  // ถ้าพิมพ์เป็นชื่อโดเมน เช่น facebook.com/...
+  if (/^(www\.)?(facebook|instagram|line)\.com\//i.test(raw)) {
+    return "https://" + raw.replace(/^www\./i, "");
+  }
 
   const clean = raw.replace(/^@/, "");
 
-  if (platform === "facebook")
-    return "https://www.facebook.com/" + clean;
+  if (platform === "facebook") {
+    return "https://www.facebook.com/" + encodeURIComponent(clean);
+  }
 
-  if (platform === "instagram")
-    return "https://www.instagram.com/" + clean;
+  if (platform === "instagram") {
+    return "https://www.instagram.com/" + encodeURIComponent(clean);
+  }
 
-  if (platform === "line")
-    return "https://line.me/R/ti/p/~" + clean;
+  if (platform === "line") {
+    return "https://line.me/R/ti/p/~" + encodeURIComponent(clean);
+  }
 
   return "";
+}
+
+// สร้างปุ่มโซเชียล
+function socialAnchor(value, platform, label) {
+  const url = socialUrl(value, platform);
+  if (!url) return "";
+
+  return `
+    <a class="social-chip ${platform}"
+       href="${escapeHTML(url)}"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="${label}">
+      ${label}
+    </a>
+  `;
 }
 
 function socialAnchor(value, platform, label) {
@@ -90,22 +116,44 @@ function card(b) {
           ${escapeHTML(b.category || "")}
         </span>
 
-        <h3>${escapeHTML(b.name || "")}</h3>
+        function card(b) {
+  const socials = [
+    socialAnchor(b.facebook, "facebook", "f"),
+    socialAnchor(b.instagram, "instagram", "◎"),
+    socialAnchor(b.lineId, "line", "LINE")
+  ].filter(Boolean).join("");
+
+  const phone = b.phone
+    ? `<a class="phone-chip" href="tel:${escapeHTML(String(b.phone).replace(/[^\d+]/g, ""))}">
+         ☎ ${escapeHTML(b.phone)}
+       </a>`
+    : "";
+
+  return `
+    <article class="business-card">
+      <div class="business-image ${b.kind}">
+        ${b.image
+          ? `<img src="${escapeHTML(b.image)}"
+                  alt="${escapeHTML(b.name)}"
+                  referrerpolicy="no-referrer"
+                  style="width:100%;height:100%;object-fit:cover">`
+          : `<span class="image-symbol">${b.symbol}</span>`}
+      </div>
+
+      <div class="business-body">
+        <span class="business-category">
+          ${escapeHTML(b.category)}
+        </span>
+
+        <h3>${escapeHTML(b.name)}</h3>
 
         <p class="business-summary">
           ${escapeHTML(b.description || "")}
         </p>
 
         <div class="business-contact">
-          ${b.phone
-            ? `<a class="phone-chip"
-                href="tel:${escapeHTML(b.phone)}">
-                ☎ ${escapeHTML(b.phone)}
-              </a>`
-            : ""}
-          <div class="business-socials">
-            ${socials}
-          </div>
+          ${phone}
+          <div class="business-socials">${socials}</div>
         </div>
 
         <div class="business-meta">
@@ -113,8 +161,7 @@ function card(b) {
             ⌖ ${escapeHTML(b.address || "")}
           </span>
 
-          <button class="detail-link"
-            data-detail="${b.id}">
+          <button class="detail-link" data-detail="${b.id}">
             ดูรายละเอียด →
           </button>
         </div>
@@ -122,7 +169,6 @@ function card(b) {
     </article>
   `;
 }
-
 
 
   function render() {
@@ -244,66 +290,87 @@ function card(b) {
 
 
   // ========================================
-  // BUSINESS DETAIL
   // ========================================
+// BUSINESS DETAIL
+// ========================================
 
-  grid.addEventListener("click", e => {
-    const btn = e.target.closest("[data-detail]");
+grid.addEventListener("click", e => {
+  const btn = e.target.closest("[data-detail]");
 
-    if (!btn) return;
+  if (!btn) return;
 
-    const b = businesses.find(
-      x => x.id === Number(btn.dataset.detail)
-    );
+  const b = businesses.find(
+    x => x.id === Number(btn.dataset.detail)
+  );
 
-    if (!b) return;
+  if (!b) return;
 
-    
-document.getElementById("detailContent").innerHTML = `
-  <div class="detail-hero">
-    <div class="business-image ${b.kind}">
-      ${b.image
-        ? `<img
-            src="${escapeHTML(b.image)}"
-            alt="${escapeHTML(b.name)}"
-            referrerpolicy="no-referrer"
-          >`
-        : `<span class="image-symbol">${b.symbol}</span>`
-      }
-    </div>
-  </div>
+  const socials = [
+    socialAnchor(b.facebook, "facebook", "Facebook"),
+    socialAnchor(b.instagram, "instagram", "Instagram"),
+    socialAnchor(b.lineId, "line", "LINE")
+  ].filter(Boolean).join("");
 
-  <div class="detail-info">
-    <span class="business-category">
-      ${escapeHTML(b.category)}
-    </span>
+  const phone = b.phone
+    ? `<a href="tel:${escapeHTML(String(b.phone).replace(/[^\d+]/g, ""))}">
+         ${escapeHTML(b.phone)}
+       </a>`
+    : "-";
 
-    <h2 id="detailTitle">${escapeHTML(b.name)}</h2>
-
-    <div class="detail-rows">
-      <div class="detail-row">
-        <span>หมวดหมู่</span>
-        <span>${escapeHTML(b.category)}</span>
-      </div>
-
-      <div class="detail-row">
-        <span>ที่ตั้ง</span>
-        <span>${escapeHTML(b.address)}</span>
-      </div>
-
-      <div class="detail-row">
-        <span>โทรศัพท์</span>
-        <span>${escapeHTML(b.phone)}</span>
+  document.getElementById("detailContent").innerHTML = `
+    <div class="detail-hero">
+      <div class="business-image ${b.kind}">
+        ${b.image
+          ? `<img
+              src="${escapeHTML(b.image)}"
+              alt="${escapeHTML(b.name)}"
+              referrerpolicy="no-referrer"
+            >`
+          : `<span class="image-symbol">${b.symbol}</span>`
+        }
       </div>
     </div>
-  </div>
-`;
 
-openModal("detailModal");
+    <div class="detail-info">
+      <span class="business-category">
+        ${escapeHTML(b.category)}
+      </span>
 
+      <h2 id="detailTitle">${escapeHTML(b.name)}</h2>
 
-    openModal("detailModal");
-  });
+      <div class="detail-description">
+        <h3>รายละเอียดธุรกิจ</h3>
+        <p>${escapeHTML(b.description || "ไม่มีรายละเอียดเพิ่มเติม")}</p>
+      </div>
+
+      <div class="detail-rows">
+        <div class="detail-row">
+          <span>หมวดหมู่</span>
+          <span>${escapeHTML(b.category || "-")}</span>
+        </div>
+
+        <div class="detail-row">
+          <span>ที่ตั้ง</span>
+          <span>${escapeHTML(b.address || "-")}</span>
+        </div>
+
+        <div class="detail-row">
+          <span>โทรศัพท์</span>
+          <span>${phone}</span>
+        </div>
+      </div>
+
+      ${socials ? `
+        <div class="detail-social-section">
+          <h3>ช่องทางการติดต่อ</h3>
+          <div class="business-socials">${socials}</div>
+        </div>
+      ` : ""}
+    </div>
+  `;
+
+  openModal("detailModal");
+});
 
 
   // ========================================
