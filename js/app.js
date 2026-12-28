@@ -33,38 +33,96 @@
     businesses.length;
 
 
+function socialUrl(value, platform) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+
+  if (/^https?:\/\//i.test(raw)) return raw;
+
+  const clean = raw.replace(/^@/, "");
+
+  if (platform === "facebook")
+    return "https://www.facebook.com/" + clean;
+
+  if (platform === "instagram")
+    return "https://www.instagram.com/" + clean;
+
+  if (platform === "line")
+    return "https://line.me/R/ti/p/~" + clean;
+
+  return "";
+}
+
+function socialAnchor(value, platform, label) {
+  const url = socialUrl(value, platform);
+  if (!url) return "";
+
+  return `<a class="social-chip ${platform}"
+    href="${escapeHTML(url)}"
+    target="_blank"
+    rel="noopener noreferrer">${label}</a>`;
+}
+
   // ========================================
   // BUSINESS CARDS
   // ========================================
 
-  function card(b) {
-    return `
-      <article class="business-card">
-        <div class="business-image ${b.kind}">
-                    ${b.image
-            ? `<img src="${escapeHTML(b.image)}" alt="${escapeHTML(b.name)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover">`
-            : `<span class="image-symbol">${b.symbol}</span>`}
-        </div>
+  
+function card(b) {
+  const socials = [
+    socialAnchor(b.facebook, "facebook", "f"),
+    socialAnchor(b.instagram, "instagram", "◎"),
+    socialAnchor(b.lineId, "line", "LINE")
+  ].filter(Boolean).join("");
 
-        <div class="business-body">
-          <span class="business-category">
-            ${escapeHTML(b.category)}
-          </span>
+  return `
+    <article class="business-card">
+      <div class="business-image ${b.kind}">
+        ${b.image
+          ? `<img src="${escapeHTML(b.image)}"
+              alt="${escapeHTML(b.name)}"
+              style="width:100%;height:100%;object-fit:cover">`
+          : `<span class="image-symbol">${b.symbol}</span>`}
+      </div>
 
-          <h3>${escapeHTML(b.name)}</h3>
+      <div class="business-body">
+        <span class="business-category">
+          ${escapeHTML(b.category || "")}
+        </span>
 
-          <p class="business-summary">${escapeHTML(b.description)}</p>
+        <h3>${escapeHTML(b.name || "")}</h3>
 
-          <div class="business-meta">
-            <span>⌖ ${escapeHTML(b.address)}</span>
-            <button class="detail-link" data-detail="${b.id}">
-              ดูรายละเอียด →
-            </button>
+        <p class="business-summary">
+          ${escapeHTML(b.description || "")}
+        </p>
+
+        <div class="business-contact">
+          ${b.phone
+            ? `<a class="phone-chip"
+                href="tel:${escapeHTML(b.phone)}">
+                ☎ ${escapeHTML(b.phone)}
+              </a>`
+            : ""}
+          <div class="business-socials">
+            ${socials}
           </div>
         </div>
-      </article>
-    `;
-  }
+
+        <div class="business-meta">
+          <span class="business-address">
+            ⌖ ${escapeHTML(b.address || "")}
+          </span>
+
+          <button class="detail-link"
+            data-detail="${b.id}">
+            ดูรายละเอียด →
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
 
 
   function render() {
