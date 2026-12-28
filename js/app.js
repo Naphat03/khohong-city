@@ -39,33 +39,47 @@
 
 
 
+
 function socialUrl(value, platform) {
   const raw = String(value || "").trim();
   if (!raw) return "";
 
-  // ถ้าเป็น URL อยู่แล้ว ใช้ลิงก์เดิม
-  if (/^https?:\/\//i.test(raw)) return raw;
-
-  if (/^(www\.)?(facebook|instagram|line)\.com\//i.test(raw)) {
-    return "https://" + raw.replace(/^www\./i, "");
+  if (platform === "line") {
+    return isValidLineUrl(raw) ? raw : "";
   }
 
+  if (/^https?:\/\//i.test(raw)) return raw;
+
+  const clean = raw.replace(/^@/, "");
+
   if (platform === "facebook") {
-    return "https://www.facebook.com/" + encodeURIComponent(raw);
+    return "https://www.facebook.com/" + encodeURIComponent(clean);
   }
 
   if (platform === "instagram") {
-    return "https://www.instagram.com/" + encodeURIComponent(raw);
-  }
-
-  if (platform === "line") {
-    // ตัด @ เฉพาะตอนสร้างลิงก์ ไม่แก้ข้อมูลต้นฉบับ
-    const lineId = raw.replace(/^@/, "");
-    return "https://line.me/R/ti/p/~" + encodeURIComponent(lineId);
+    return "https://www.instagram.com/" + encodeURIComponent(clean);
   }
 
   return "";
 }
+
+function isValidLineUrl(value) {
+  try {
+    const url = new URL(String(value).trim());
+
+    return (
+      url.protocol === "https:" &&
+      (
+        url.hostname === "line.me" ||
+        url.hostname === "www.line.me" ||
+        url.hostname === "lin.ee"
+      )
+    );
+  } catch (error) {
+    return false;
+  }
+}
+
 
 
 
@@ -775,6 +789,14 @@ function clearImagePreview() {
         const data = Object.fromEntries(
           new FormData(form).entries()
         );
+        
+const lineUrl = String(data.lineId || "").trim();
+
+if (lineUrl && !isValidLineUrl(lineUrl)) {
+  alert("กรุณากรอกลิงก์เพิ่มเพื่อน LINE ให้ถูกต้อง เช่น https://line.me/ti/p/xxxxx");
+  registerForm.querySelector('[name="lineId"]').focus();
+  return;
+}
 
         const imageData = await fileToDataURL(imageFile);
 
