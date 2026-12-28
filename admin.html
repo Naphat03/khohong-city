@@ -122,42 +122,40 @@ main{
   font-weight:700;
 }
 
-#list{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));
-  gap:18px;
-}
+#list{display:flex;flex-direction:column;gap:10px}
 
-article{
+.shop-item{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:14px;
   background:#fff;
   border:1px solid #d3dbe2;
   border-radius:8px;
-  padding:0 18px 18px;
-  display:flex;
-  flex-direction:column;
-  overflow-wrap:anywhere;
-  box-shadow:0 2px 8px rgba(22,62,92,.06);
+  padding:14px 16px;
+  box-shadow:0 2px 7px rgba(22,62,92,.04);
 }
+.shop-main{min-width:0}
+.shop-name{font-size:1rem;font-weight:700;color:#163e5c;margin-bottom:4px;overflow-wrap:anywhere}
+.shop-meta{font-size:.88rem;color:#5b6b78;display:flex;flex-wrap:wrap;gap:5px 16px}
+.shop-meta span{overflow-wrap:anywhere}
+.shop-side{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.shop-side .status-label{margin:0;white-space:nowrap}
+.detail-btn{white-space:nowrap;padding:7px 13px}
 
-article h2{
-  margin:0 -18px 12px;
-  padding:13px 18px;
-  font-size:1.05rem;
-  color:#163e5c;
-  background:#f6f8fa;
-  border-bottom:1px solid #d3dbe2;
-}
+.row{display:grid;grid-template-columns:125px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid #edf0f3;font-size:.92rem;overflow-wrap:anywhere}
+.row span:first-child{color:#5b6b78;font-weight:500}
+.row a{margin:0;overflow-wrap:anywhere}
 
-.row{
-  display:grid;
-  grid-template-columns:115px 1fr;
-  gap:10px;
-  padding:7px 0;
-  border-bottom:1px solid #edf0f3;
-  font-size:.92rem;
-}
-
-.row span:first-child{color:#5b6b78}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,31,45,.58);display:none;align-items:center;justify-content:center;padding:20px;z-index:1000}
+.modal-backdrop.open{display:flex}
+.detail-modal{background:#fff;width:min(100%,720px);max-height:88vh;overflow:auto;border-radius:12px;box-shadow:0 18px 55px rgba(0,0,0,.25)}
+.modal-header{position:sticky;top:0;background:#f6f8fa;border-bottom:1px solid #d3dbe2;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:1}
+.modal-header h2{margin:0;color:#163e5c;font-size:1.15rem;overflow-wrap:anywhere}
+.modal-close{background:transparent;color:#536575;border:0;font-size:1.6rem;padding:0 6px;line-height:1}
+.modal-body{padding:16px 20px}
+.modal-actions{display:flex;flex-wrap:wrap;gap:9px;padding:14px 20px 20px;border-top:1px solid #edf0f3}
+.modal-actions button{flex:1;min-width:130px}
 
 .status-label{
   display:inline-block;
@@ -263,9 +261,15 @@ footer{
 
 @media(max-width:520px){
   main{padding:16px}
-  .row{grid-template-columns:1fr;gap:0}
+  .shop-item{grid-template-columns:1fr;gap:10px;padding:13px}
+  .shop-side{justify-content:space-between}
+  .row{grid-template-columns:1fr;gap:3px}
   .tabs{display:grid;grid-template-columns:1fr 1fr}
   .tab{padding:8px 5px}
+  .modal-backdrop{padding:10px}
+  .detail-modal{max-height:92vh}
+  .modal-header,.modal-body{padding-left:15px;padding-right:15px}
+  .modal-actions{padding:12px 15px 15px}
 }
 </style>
 </head>
@@ -331,6 +335,17 @@ footer{
   <div id="list"></div>
 
 </section>
+
+<div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="backdropClose(event)">
+  <div class="detail-modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">รายละเอียดร้านค้า</h2>
+      <button class="modal-close" type="button" aria-label="ปิด" onclick="closeDetails()">&times;</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+    <div id="modalActions" class="modal-actions"></div>
+  </div>
+</div>
 
 </main>
 
@@ -522,11 +537,40 @@ function render() {
 }
 
 function show(shop) {
-  const box = add(list, 'article', '');
+  const item = add(list, 'article', '');
+  item.className = 'shop-item';
 
-  add(box, 'h2', shop.name || 'ไม่มีชื่อร้าน');
+  const main = add(item, 'div', '');
+  main.className = 'shop-main';
+  add(main, 'div', shop.name || 'ไม่มีชื่อร้าน').className = 'shop-name';
 
-  const badge = add(box, 'div', shop.status);
+  const meta = add(main, 'div', '');
+  meta.className = 'shop-meta';
+  if (shop.category) add(meta, 'span', 'หมวดหมู่: ' + shop.category);
+  if (shop.phone) add(meta, 'span', 'โทร. ' + shop.phone);
+  if (shop.owner) add(meta, 'span', 'ผู้ประกอบการ: ' + shop.owner);
+
+  const side = add(item, 'div', '');
+  side.className = 'shop-side';
+  const badge = add(side, 'span', shop.status || 'ไม่ระบุสถานะ');
+  badge.className = 'status-label ' + statusClass(shop.status);
+
+  const detail = add(side, 'button', 'ดูรายละเอียด');
+  detail.type = 'button';
+  detail.className = 'detail-btn';
+  detail.onclick = () => openDetails(shop);
+}
+
+function openDetails(shop) {
+  const modal = document.getElementById('detailModal');
+  const body = document.getElementById('modalBody');
+  const actions = document.getElementById('modalActions');
+  body.textContent = '';
+  actions.textContent = '';
+
+  document.getElementById('modalTitle').textContent = shop.name || 'รายละเอียดร้านค้า';
+
+  const badge = add(body, 'div', shop.status || 'ไม่ระบุสถานะ');
   badge.className = 'status-label ' + statusClass(shop.status);
 
   const fields = [
@@ -537,7 +581,7 @@ function show(shop) {
     ['Google Maps', shop.map],
     ['Facebook', shop.facebook],
     ['Instagram', shop.instagram],
-    ['LINE ID', shop.lineId],
+    ['LINE', shop.lineId],
     ['ผู้ประกอบการ', shop.owner],
     ['อีเมลผู้ส่ง', shop.email],
     ['ยินยอมเผยแพร่', shop.consent]
@@ -545,61 +589,69 @@ function show(shop) {
 
   fields.forEach(([label, value]) => {
     if (!value) return;
-
-    const row = add(box, 'div', '');
+    const row = add(body, 'div', '');
     row.className = 'row';
-
     add(row, 'span', label);
 
-    let displayValue = value;
-
+    const valueEl = add(row, 'span', '');
     if (label === 'ยินยอมเผยแพร่') {
-      displayValue = String(value).toLowerCase() === 'yes'
-        ? 'ยินยอม'
-        : 'ไม่ยินยอม';
+      valueEl.textContent = String(value).toLowerCase() === 'yes' ? 'ยินยอม' : 'ไม่ยินยอม';
+    } else if (['Google Maps', 'Facebook', 'Instagram', 'LINE'].includes(label)) {
+      const link = add(valueEl, 'a', value);
+      link.href = value;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    } else {
+      valueEl.textContent = value;
     }
-
-    add(row, 'span', displayValue);
   });
 
-  const link = add(box, 'a', 'ดูรูปร้านค้า');
-  link.href =
-    'https://drive.google.com/file/d/' +
-    encodeURIComponent(shop.fileId) + '/view';
-
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-
-  const actions = add(box, 'div', '');
-  actions.className = 'actions';
+  if (shop.fileId) {
+    const row = add(body, 'div', '');
+    row.className = 'row';
+    add(row, 'span', 'รูปร้านค้า');
+    const valueEl = add(row, 'span', '');
+    const link = add(valueEl, 'a', 'เปิดดูรูปภาพ');
+    link.href = 'https://drive.google.com/file/d/' + encodeURIComponent(shop.fileId) + '/view';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
 
   if (shop.status === 'รอตรวจสอบ') {
     const reject = add(actions, 'button', 'ไม่อนุมัติ');
     reject.className = 'no';
-    reject.onclick = () => setStatus(shop, 'ไม่อนุมัติ');
-
+    reject.onclick = () => { closeDetails(); setStatus(shop, 'ไม่อนุมัติ'); };
     const approve = add(actions, 'button', 'อนุมัติ');
-    approve.onclick = () => setStatus(shop, 'อนุมัติ');
-  }
-
-  else if (shop.status === 'อนุมัติ') {
+    approve.onclick = () => { closeDetails(); setStatus(shop, 'อนุมัติ'); };
+  } else if (shop.status === 'อนุมัติ') {
     const suspend = add(actions, 'button', 'ระงับการเผยแพร่');
     suspend.className = 'suspend';
-    suspend.onclick = () =>
-      setStatus(shop, 'ระงับการเผยแพร่');
-  }
-
-  else if (shop.status === 'ระงับการเผยแพร่') {
+    suspend.onclick = () => { closeDetails(); setStatus(shop, 'ระงับการเผยแพร่'); };
+  } else if (shop.status === 'ระงับการเผยแพร่') {
     const restore = add(actions, 'button', 'นำกลับมาเผยแพร่');
     restore.className = 'restore';
-    restore.onclick = () => setStatus(shop, 'อนุมัติ');
+    restore.onclick = () => { closeDetails(); setStatus(shop, 'อนุมัติ'); };
+  } else if (shop.status === 'ไม่อนุมัติ') {
+    const approve = add(actions, 'button', 'อนุมัติร้านค้า');
+    approve.onclick = () => { closeDetails(); setStatus(shop, 'อนุมัติ'); };
   }
 
-  else if (shop.status === 'ไม่อนุมัติ') {
-    const approve = add(actions, 'button', 'อนุมัติร้านค้า');
-    approve.onclick = () => setStatus(shop, 'อนุมัติ');
-  }
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
 }
+
+function closeDetails() {
+  document.getElementById('detailModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function backdropClose(event) {
+  if (event.target.id === 'detailModal') closeDetails();
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeDetails();
+});
 
 async function setStatus(shop, newStatus) {
   const messages = {
