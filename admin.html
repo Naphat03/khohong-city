@@ -282,6 +282,17 @@ footer{
   .modal-header,.modal-body{padding-left:15px;padding-right:15px}
   .modal-actions{padding:12px 15px 15px}
 }
+  .login-error {
+  margin-top: 18px;
+  padding: 12px 14px;
+  background: #fff0f0;
+  border: 1px solid #e8bcbc;
+  border-radius: 7px;
+  color: #a12d2d;
+  font-size: 0.9rem;
+  text-align: center;
+  line-height: 1.6;
+}
 </style>
 </head>
 
@@ -305,6 +316,7 @@ footer{
   <h2>เข้าสู่ระบบสำหรับเจ้าหน้าที่</h2>
   <p>ใช้บัญชี Google ที่ได้รับสิทธิ์ผู้ดูแลระบบ</p>
   <div id="login"></div>
+  <div id="loginError" class="login-error" hidden></div>
 </section>
 
 <section id="dashboard" hidden>
@@ -407,9 +419,8 @@ async function call(data) {
     return result;
 
   } catch (err) {
-    console.error('API ERROR:', err);
-    throw err;
-  }
+  console.error('API ERROR:', err);
+  throw err;
 }
 
 
@@ -504,15 +515,22 @@ async function load() {
       'โหลดข้อมูลสำเร็จ ' + shops.length + ' ร้าน';
 
   } catch (err) {
-    console.error('โหลดข้อมูลไม่สำเร็จ:', err);
+   console.error('โหลดข้อมูลไม่สำเร็จ:', err);
 
-    statusText.textContent =
-      'ไม่สำเร็จ: ' + err.message;
+document.getElementById('gate').hidden = false;
+document.getElementById('dashboard').hidden = true;
 
-    // คง Dashboard ไว้เพื่อให้เห็นข้อความผิดพลาดและกดรีเฟรชได้
-    list.textContent = '';
-    const errorBox = add(list, 'div', 'ไม่สามารถโหลดข้อมูลร้านค้าได้ กรุณากด “รีเฟรชข้อมูล” เพื่อลองอีกครั้ง');
-    errorBox.className = 'empty';
+const errorBox = document.getElementById('loginError');
+
+if (err.message.includes('ไม่มีสิทธิ์')) {
+  errorBox.textContent =
+    'บัญชี Google นี้ไม่มีสิทธิ์เข้าใช้งานระบบจัดการร้านค้า กรุณาใช้บัญชีของเจ้าหน้าที่ที่ได้รับอนุญาต';
+} else {
+  errorBox.textContent =
+    'ไม่สามารถเข้าสู่ระบบได้: ' + err.message;
+}
+
+errorBox.hidden = false;
   }
 }
 
@@ -737,6 +755,7 @@ async function setStatus(shop, newStatus) {
 
     alert('เปลี่ยนสถานะร้านค้าเรียบร้อยแล้ว');
 
+    document.getElementById('loginError').hidden = true;
     await load();
 
   } catch (err) {
