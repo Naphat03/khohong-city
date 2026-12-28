@@ -65,6 +65,7 @@ function socialUrl(value, platform) {
 }
 
 
+
 function socialAnchor(value, platform, label) {
   const url = socialUrl(value, platform);
   if (!url) return "";
@@ -86,6 +87,7 @@ function socialAnchor(value, platform, label) {
     </a>
   `;
 }
+
 
 
 function googleMapsLink(value) {
