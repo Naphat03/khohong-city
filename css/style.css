@@ -2266,3 +2266,10 @@ button, a {
   transform: translateY(-3px);
   box-shadow: 0 4px 10px rgba(0,0,0,.15);
 }
+
+.social-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
