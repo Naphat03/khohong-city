@@ -87,6 +87,18 @@ function socialAnchor(value, platform, label) {
   `;
 }
 
+function googleMapsLink(value) {
+  const url = String(value || "").trim();
+
+  if (!url) return "";
+
+  if (!/^https:\/\/(maps\.app\.goo\.gl|www\.google\.com\/maps|maps\.google\.com)\//i.test(url)) {
+    return "";
+  }
+
+  return url;
+}
+
 
 
 // ========================================
@@ -98,6 +110,7 @@ function card(b) {
     socialAnchor(b.facebook, "facebook", "f"),
     socialAnchor(b.instagram, "instagram", "◎"),
     socialAnchor(b.lineId, "line", "LINE")
+    const mapUrl = googleMapsLink(b.google_maps);
   ].filter(Boolean).join("");
 
   const phone = b.phone
@@ -133,6 +146,17 @@ function card(b) {
           ${phone}
           <div class="business-socials">${socials}</div>
         </div>
+
+        ${mapUrl ? `
+  <div class="business-map">
+    <a href="${escapeHTML(mapUrl)}"
+       target="_blank"
+       rel="noopener noreferrer">
+      📍 ดูแผนที่ Google Maps
+    </a>
+  </div>
+` : ""}
+
 
         <div class="business-meta">
           <span class="business-address">
@@ -335,6 +359,21 @@ grid.addEventListener("click", e => {
           <span>โทรศัพท์</span>
           <span>${phone}</span>
         </div>
+
+
+        ${googleMapsLink(b.google_maps) ? `
+  <div class="detail-row">
+    <span>แผนที่</span>
+    <span>
+      <a href="${escapeHTML(googleMapsLink(b.google_maps))}"
+         target="_blank"
+         rel="noopener noreferrer">
+        📍 เปิด Google Maps
+      </a>
+    </span>
+  </div>
+` : ""}
+
       </div>
 
       ${socials ? `
