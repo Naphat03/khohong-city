@@ -113,7 +113,7 @@ function card(b) {
     socialAnchor(b.lineId, "line", "LINE")
   ].filter(Boolean).join("");
 
-  const mapUrl = googleMapsLink(b.google_maps);
+  const mapUrl = googleMapsLink(b.map);
 
   const phone = b.phone
     ? `<a class="phone-chip"
@@ -364,11 +364,11 @@ grid.addEventListener("click", e => {
         </div>
 
 
-        ${googleMapsLink(b.google_maps) ? `
+        ${googleMapsLink(b.map) ? `
   <div class="detail-row">
     <span>แผนที่</span>
     <span>
-      <a href="${escapeHTML(googleMapsLink(b.google_maps))}"
+      <a href="${escapeHTML(googleMapsLink(b.map))}"
          target="_blank"
          rel="noopener noreferrer">
         📍 เปิด Google Maps
@@ -785,7 +785,7 @@ function clearImagePreview() {
           phone: data.phone || "",
           address: data.address || "",
           description: data.description || "",
-          google_maps: data.map || "",
+          map: data.map || "",
           facebook: data.facebook || "",
           instagram: data.instagram || "",
           lineId: data.lineId || "",
