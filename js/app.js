@@ -105,13 +105,15 @@ function googleMapsLink(value) {
 // BUSINESS CARDS
 // ========================================
 
+
 function card(b) {
   const socials = [
     socialAnchor(b.facebook, "facebook", "f"),
     socialAnchor(b.instagram, "instagram", "◎"),
     socialAnchor(b.lineId, "line", "LINE")
-    const mapUrl = googleMapsLink(b.google_maps);
   ].filter(Boolean).join("");
+
+  const mapUrl = googleMapsLink(b.google_maps);
 
   const phone = b.phone
     ? `<a class="phone-chip"
@@ -119,6 +121,7 @@ function card(b) {
           ☎ ${escapeHTML(b.phone)}
        </a>`
     : "";
+
 
   return `
     <article class="business-card">
@@ -782,7 +785,7 @@ function clearImagePreview() {
           phone: data.phone || "",
           address: data.address || "",
           description: data.description || "",
-          map: data.map || "",
+          google_maps: data.map || "",
           facebook: data.facebook || "",
           instagram: data.instagram || "",
           lineId: data.lineId || "",
