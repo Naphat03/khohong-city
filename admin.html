@@ -499,6 +499,7 @@ async function load() {
     shops = (result.shops || []).map(shop => ({
       ...shop,
       status: normalizeStatus(shop.status)
+      showSignedInAccount(token);
     }));
 
     console.table(
@@ -799,10 +800,9 @@ window.addEventListener('load', () => {
       }
 
       token = response.credential;
-      showSignedInAccount(token);
       statusText.textContent = 'กำลังตรวจสอบสิทธิ์...';
       load();
-    },
+      },
 
     error_callback: error => {
       console.error('Google Login Error:', error);
