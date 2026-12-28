@@ -33,15 +33,16 @@
     businesses.length;
 
 
-// แปลงข้อมูลโซเชียลให้เป็นลิงก์
+// ========================================
+// SOCIAL LINK HELPERS
+// ========================================
+
 function socialUrl(value, platform) {
   const raw = String(value || "").trim();
   if (!raw) return "";
 
-  // ถ้าเป็น URL อยู่แล้ว ใช้ลิงก์เดิม
   if (/^https?:\/\//i.test(raw)) return raw;
 
-  // ถ้าพิมพ์เป็นชื่อโดเมน เช่น facebook.com/...
   if (/^(www\.)?(facebook|instagram|line)\.com\//i.test(raw)) {
     return "https://" + raw.replace(/^www\./i, "");
   }
@@ -63,7 +64,6 @@ function socialUrl(value, platform) {
   return "";
 }
 
-// สร้างปุ่มโซเชียล
 function socialAnchor(value, platform, label) {
   const url = socialUrl(value, platform);
   if (!url) return "";
@@ -72,28 +72,17 @@ function socialAnchor(value, platform, label) {
     <a class="social-chip ${platform}"
        href="${escapeHTML(url)}"
        target="_blank"
-       rel="noopener noreferrer"
-       aria-label="${label}">
+       rel="noopener noreferrer">
       ${label}
     </a>
   `;
 }
 
-function socialAnchor(value, platform, label) {
-  const url = socialUrl(value, platform);
-  if (!url) return "";
 
-  return `<a class="social-chip ${platform}"
-    href="${escapeHTML(url)}"
-    target="_blank"
-    rel="noopener noreferrer">${label}</a>`;
-}
+// ========================================
+// BUSINESS CARDS
+// ========================================
 
-  // ========================================
-  // BUSINESS CARDS
-  // ========================================
-
-  
 function card(b) {
   const socials = [
     socialAnchor(b.facebook, "facebook", "f"),
@@ -101,31 +90,10 @@ function card(b) {
     socialAnchor(b.lineId, "line", "LINE")
   ].filter(Boolean).join("");
 
-  return `
-    <article class="business-card">
-      <div class="business-image ${b.kind}">
-        ${b.image
-          ? `<img src="${escapeHTML(b.image)}"
-              alt="${escapeHTML(b.name)}"
-              style="width:100%;height:100%;object-fit:cover">`
-          : `<span class="image-symbol">${b.symbol}</span>`}
-      </div>
-
-      <div class="business-body">
-        <span class="business-category">
-          ${escapeHTML(b.category || "")}
-        </span>
-
-        function card(b) {
-  const socials = [
-    socialAnchor(b.facebook, "facebook", "f"),
-    socialAnchor(b.instagram, "instagram", "◎"),
-    socialAnchor(b.lineId, "line", "LINE")
-  ].filter(Boolean).join("");
-
   const phone = b.phone
-    ? `<a class="phone-chip" href="tel:${escapeHTML(String(b.phone).replace(/[^\d+]/g, ""))}">
-         ☎ ${escapeHTML(b.phone)}
+    ? `<a class="phone-chip"
+          href="tel:${escapeHTML(String(b.phone).replace(/[^\d+]/g, ""))}">
+          ☎ ${escapeHTML(b.phone)}
        </a>`
     : "";
 
@@ -142,10 +110,10 @@ function card(b) {
 
       <div class="business-body">
         <span class="business-category">
-          ${escapeHTML(b.category)}
+          ${escapeHTML(b.category || "")}
         </span>
 
-        <h3>${escapeHTML(b.name)}</h3>
+        <h3>${escapeHTML(b.name || "")}</h3>
 
         <p class="business-summary">
           ${escapeHTML(b.description || "")}
@@ -162,14 +130,13 @@ function card(b) {
           </span>
 
           <button class="detail-link" data-detail="${b.id}">
-            ดูรายละเอียด →
+            ดูรายละเอียด
           </button>
         </div>
       </div>
     </article>
   `;
 }
-
 
   function render() {
     let list = businesses.filter(b =>
