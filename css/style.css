@@ -2301,3 +2301,85 @@ button, a {
     font-size: 11px;
   }
 }
+
+  
+/* ==================================
+   BUSINESS CARD - FULL DESCRIPTION
+================================== */
+
+/* แสดงรายละเอียดเต็ม ไม่ตัดข้อความ */
+.business-card .business-summary {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: initial !important;
+  line-clamp: unset !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+/* จัดวางเบอร์โทรและโซเชียล */
+.business-card .business-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* กลุ่มไอคอน */
+.business-card .business-socials {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* ปุ่มไอคอนโซเชียล */
+.business-card .social-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+  border-radius: 50%;
+  text-decoration: none !important;
+  border: none;
+  transition: all .2s ease;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.business-card .social-chip:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 10px rgba(0,0,0,.12);
+}
+
+.business-card .social-chip.facebook {
+  background: #1877f2;
+  color: #fff;
+}
+
+.business-card .social-chip.instagram {
+  background: #f5e8f1;
+  color: #c13584;
+}
+
+.business-card .social-chip.line {
+  background: #06c755;
+  color: #fff;
+  font-size: 10px;
+}
+
+/* เบอร์โทร */
+.business-card .phone-chip {
+  text-decoration: none;
+  font-size: 13px;
+  color: #2563eb;
+}
