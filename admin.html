@@ -24,6 +24,10 @@ body{
 
 header{
   position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:16px;
   background:#163e5c;
   color:#fff;
   border-bottom:4px solid #b8954a;
@@ -31,14 +35,16 @@ header{
   text-align:center;
 }
 
+.header-title{grid-column:2;grid-row:1;align-self:center}
 header h1{margin:0;font-size:1.5rem}
 header p{margin:3px 0 0;color:#d5e0e8}
 
 .back-home{
-  position:absolute;
-  left:24px;
-  top:50%;
-  transform:translateY(-50%);
+  position:static;
+  grid-column:1;
+  grid-row:1;
+  justify-self:start;
+  align-self:center;
   display:inline-flex;
   align-items:center;
   gap:7px;
@@ -262,14 +268,15 @@ button:disabled{
 }
 
 .header-account{
-  position:absolute;
-  top:50%;
-  right:24px;
-  transform:translateY(-50%);
+  position:static;
+  grid-column:3;
+  grid-row:1;
+  justify-self:end;
+  align-self:center;
   display:flex;
   align-items:center;
   gap:10px;
-  max-width:300px;
+  max-width:100%;
   color:#fff;
   font-size:.85rem;
 }
@@ -287,9 +294,17 @@ footer{
 }
 
 @media(max-width:700px){
-  header{padding:20px 14px 68px}
-  .back-home{top:auto;left:12px;bottom:10px;transform:none;padding:6px 10px;font-size:.8rem}
-  .header-account{top:auto;right:12px;bottom:10px;transform:none;max-width:calc(100% - 150px);width:auto;justify-content:flex-end}
+  header{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:12px;
+    padding:18px 14px 14px;
+  }
+  .header-title{grid-column:1 / -1;grid-row:1}
+  .back-home{grid-column:1;grid-row:2;padding:6px 10px;font-size:.8rem}
+  .header-account{grid-column:2;grid-row:2;max-width:100%;width:auto;justify-content:flex-end;gap:7px}
+  .account-info{gap:6px}
+  .account-avatar{width:30px;height:30px}
+  #logout{padding:6px 8px;font-size:.78rem}
 }
 
 @media(max-width:520px){
@@ -322,10 +337,12 @@ footer{
 
 <header>
   <a class="back-home" href="index.html" aria-label="กลับไปยังหน้าหลักเว็บไซต์">
-    <span aria-hidden="true"></span> กลับหน้าหลัก
+    <span aria-hidden="true">←</span> กลับหน้าหลัก
   </a>
-  <h1>ระบบจัดการข้อมูลร้านค้า</h1>
-  <p>KHOHONG SMART CITY</p>
+  <div class="header-title">
+    <h1>ระบบจัดการข้อมูลร้านค้า</h1>
+    <p>KHOHONG SMART CITY</p>
+  </div>
   <div id="headerAccount" class="header-account" hidden>
     <div class="account-info">
       <span id="accountAvatar" class="account-avatar">ผู้</span>
@@ -522,11 +539,11 @@ async function load() {
     });
 
     shops = (result.shops || []).map(shop => ({
-  ...shop,
-  status: normalizeStatus(shop.status)
-}));
+      ...shop,
+      status: normalizeStatus(shop.status)
+    }));
 
-showSignedInAccount(token);
+    showSignedInAccount(token);
 
     console.table(
       shops.map(shop => ({
