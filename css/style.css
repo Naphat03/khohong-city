@@ -2069,7 +2069,114 @@ button, a {
   background: #eaf7ed;
 }
 
+/* รายละเอียดสั้นในการ์ด */
+.business-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  line-height: 1.7;
+  min-height: 56px;
+}
+
+/* แถวเบอร์โทรและโซเชียล */
+.business-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.phone-chip {
+  color: #2563eb;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.business-socials {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.social-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 27px;
+  height: 27px;
+  padding: 0 8px;
+  border-radius: 50px;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  background: #f1f5f9;
+  color: #334155;
+  transition: 0.2s;
+}
+
+.social-chip:hover {
+  transform: translateY(-2px);
+  opacity: 0.8;
+}
+
+.social-chip.facebook {
+  background: #e8f0ff;
+  color: #1877f2;
+}
+
+.social-chip.instagram {
+  background: #fce7f3;
+  color: #c13584;
+}
+
+.social-chip.line {
+  background: #e5f9e8;
+  color: #06a94d;
+}
+
 .business-address {
-  max-width: 68%;
+  font-size: 11px;
+}
+
+/* รายละเอียดเต็มใน Popup */
+.detail-description {
+  margin: 20px 0;
+  padding: 15px;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.detail-description h3,
+.detail-social-section h3 {
+  font-size: 14px;
+  margin: 0 0 10px;
+  color: #334155;
+}
+
+.detail-description p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #475569;
+  white-space: pre-line;
+  margin: 0;
   overflow-wrap: anywhere;
+}
+
+.detail-social-section {
+  margin-top: 20px;
+}
+
+.detail-social-section .business-socials {
+  gap: 10px;
+}
+
+.detail-social-section .social-chip {
+  border-radius: 8px;
+  min-width: auto;
+  height: 34px;
+  padding: 0 12px;
 }
