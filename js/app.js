@@ -87,12 +87,15 @@ function socialAnchor(value, platform, label) {
   `;
 }
 
+
 function googleMapsLink(value) {
-  const url = String(value || "").trim();
+  const url = String(value || "")
+    .trim()
+    .replace(/^['"]+/, "");
 
   if (!url) return "";
 
-  if (!/^https:\/\/(maps\.app\.goo\.gl|www\.google\.com\/maps|maps\.google\.com)\//i.test(url)) {
+  if (!/^https?:\/\/(maps\.app\.goo\.gl|www\.google\.com\/maps|maps\.google\.com)\//i.test(url)) {
     return "";
   }
 
