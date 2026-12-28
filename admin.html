@@ -497,10 +497,11 @@ async function load() {
     });
 
     shops = (result.shops || []).map(shop => ({
-      ...shop,
-      status: normalizeStatus(shop.status)
-      showSignedInAccount(token);
-    }));
+  ...shop,
+  status: normalizeStatus(shop.status)
+}));
+
+showSignedInAccount(token);
 
     console.table(
       shops.map(shop => ({
@@ -520,7 +521,8 @@ async function load() {
 
 document.getElementById('gate').hidden = false;
 document.getElementById('dashboard').hidden = true;
-
+document.getElementById('headerAccount').hidden = true;
+    
 const errorBox = document.getElementById('loginError');
 
 if (err.message.includes('ไม่มีสิทธิ์')) {
