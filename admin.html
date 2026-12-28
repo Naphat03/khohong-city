@@ -472,8 +472,13 @@ function showSignedInAccount(idToken) {
 async function load() {
   if (!token) return;
 
+  // แสดง Dashboard ทันที ไม่ต้องรอให้ Apps Script ส่งข้อมูลกลับมาก่อน
+  document.getElementById('gate').hidden = true;
+  document.getElementById('dashboard').hidden = false;
   statusText.textContent = 'กำลังโหลดข้อมูลร้านค้า...';
   list.textContent = '';
+  const loading = add(list, 'div', 'กำลังโหลดข้อมูลร้านค้า กรุณารอสักครู่...');
+  loading.className = 'empty';
 
   try {
     const result = await call({
@@ -492,9 +497,6 @@ async function load() {
       }))
     );
 
-    document.getElementById('gate').hidden = true;
-    document.getElementById('dashboard').hidden = false;
-
     updateCounts();
     render();
 
@@ -507,8 +509,10 @@ async function load() {
     statusText.textContent =
       'ไม่สำเร็จ: ' + err.message;
 
-    document.getElementById('gate').hidden = false;
-    document.getElementById('dashboard').hidden = true;
+    // คง Dashboard ไว้เพื่อให้เห็นข้อความผิดพลาดและกดรีเฟรชได้
+    list.textContent = '';
+    const errorBox = add(list, 'div', 'ไม่สามารถโหลดข้อมูลร้านค้าได้ กรุณากด “รีเฟรชข้อมูล” เพื่อลองอีกครั้ง');
+    errorBox.className = 'empty';
   }
 }
 
