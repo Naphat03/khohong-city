@@ -23,6 +23,7 @@ body{
 }
 
 header{
+  position:relative;
   background:#163e5c;
   color:#fff;
   border-bottom:4px solid #b8954a;
@@ -239,24 +240,34 @@ button:disabled{
   font-size:.85rem;
 }
 
-.account{
+.header-account{
+  position:absolute;
+  top:50%;
+  right:24px;
+  transform:translateY(-50%);
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-  background:#fff;
-  border:1px solid #d3dbe2;
-  border-radius:6px;
-  padding:12px 16px;
-  font-size:.9rem;
+  gap:10px;
+  max-width:300px;
+  color:#fff;
+  font-size:.85rem;
 }
+.header-account[hidden]{display:none}
+.account-info{display:flex;align-items:center;gap:8px;min-width:0}
+.account-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#163e5c;font-weight:700;flex:0 0 auto}
+#accountName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#logout{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.75);color:#fff;padding:6px 11px;font-size:.82rem;white-space:nowrap}
 
 footer{
   text-align:center;
   color:#5b6b78;
   font-size:.85rem;
   padding:16px;
+}
+
+@media(max-width:700px){
+  header{padding:20px 14px 68px}
+  .header-account{top:auto;right:12px;bottom:10px;transform:none;max-width:calc(100% - 24px);width:calc(100% - 24px);justify-content:flex-end}
 }
 
 @media(max-width:520px){
@@ -279,6 +290,13 @@ footer{
 <header>
   <h1>ระบบจัดการข้อมูลร้านค้า</h1>
   <p>KHOHONG SMART CITY</p>
+  <div id="headerAccount" class="header-account" hidden>
+    <div class="account-info">
+      <span id="accountAvatar" class="account-avatar">ผู้</span>
+      <span id="accountName">ผู้ดูแลระบบ</span>
+    </div>
+    <button id="logout" type="button" onclick="logout()">ออกจากระบบ</button>
+  </div>
 </header>
 
 <main>
@@ -290,11 +308,6 @@ footer{
 </section>
 
 <section id="dashboard" hidden>
-
-  <div class="account">
-    <span id="accountName">เข้าสู่ระบบแล้ว</span>
-    <button id="logout" onclick="logout()">ออกจากระบบ</button>
-  </div>
 
   <div id="status"></div>
 
@@ -431,6 +444,29 @@ function statusClass(status) {
   if (status === 'ระงับการเผยแพร่') return 'status-suspended';
 
   return '';
+}
+
+function showSignedInAccount(idToken) {
+  try {
+    const payloadPart = idToken.split('.')[1];
+    const base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(decodeURIComponent(
+      atob(base64).split('').map(char =>
+        '%' + char.charCodeAt(0).toString(16).padStart(2, '0')
+      ).join('')
+    ));
+
+    const name = payload.name || payload.email || 'ผู้ดูแลระบบ';
+    document.getElementById('accountName').textContent = name;
+    document.getElementById('accountAvatar').textContent =
+      Array.from(name.trim())[0] || 'ผู้';
+    document.getElementById('headerAccount').hidden = false;
+  } catch (error) {
+    console.warn('ไม่สามารถอ่านชื่อบัญชี Google ได้:', error);
+    document.getElementById('accountName').textContent = 'ผู้ดูแลระบบ';
+    document.getElementById('accountAvatar').textContent = 'ผู้';
+    document.getElementById('headerAccount').hidden = false;
+  }
 }
 
 async function load() {
@@ -713,6 +749,7 @@ function logout() {
 
   document.getElementById('dashboard').hidden = true;
   document.getElementById('gate').hidden = false;
+  document.getElementById('headerAccount').hidden = true;
 
   list.textContent = '';
   statusText.textContent = '';
@@ -738,6 +775,7 @@ window.addEventListener('load', () => {
       }
 
       token = response.credential;
+      showSignedInAccount(token);
       statusText.textContent = 'กำลังตรวจสอบสิทธิ์...';
       load();
     },
