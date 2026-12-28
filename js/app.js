@@ -38,29 +38,35 @@
 // ========================================
 
 
+
 function socialUrl(value, platform) {
   const raw = String(value || "").trim();
   if (!raw) return "";
 
-  // ถ้าเป็น URL อยู่แล้ว ให้ใช้ URL เดิม
+  // ถ้าเป็น URL อยู่แล้ว ใช้ลิงก์เดิม
   if (/^https?:\/\//i.test(raw)) return raw;
 
-  const clean = raw;
+  if (/^(www\.)?(facebook|instagram|line)\.com\//i.test(raw)) {
+    return "https://" + raw.replace(/^www\./i, "");
+  }
 
   if (platform === "facebook") {
-    return "https://www.facebook.com/" + clean;
+    return "https://www.facebook.com/" + encodeURIComponent(raw);
   }
 
   if (platform === "instagram") {
-    return "https://www.instagram.com/" + clean;
+    return "https://www.instagram.com/" + encodeURIComponent(raw);
   }
 
   if (platform === "line") {
-    return "https://line.me/R/ti/p/~" + clean;
+    // ตัด @ เฉพาะตอนสร้างลิงก์ ไม่แก้ข้อมูลต้นฉบับ
+    const lineId = raw.replace(/^@/, "");
+    return "https://line.me/R/ti/p/~" + encodeURIComponent(lineId);
   }
 
   return "";
 }
+
 
 
 
